@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三元系统相图 · 材料科学基础</title>
+<style>*{box-sizing:border-box}
+:root{--blue:#2459e5;--ink:#15243f;--muted:#64748c;--line:#e0e6f1;--tint:#edf3ff;--pink:#ce487a;--green:#09887e}
+body{margin:0;background:#f3f6fb;color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--blue)}
+button{background:none;display:inline-flex;gap:7px;align-items:center;justify-content:center;border:none;border-radius:9px;font-weight:550;transition:background .15s;padding:8px 11px;white-space:nowrap}
+button:hover{background:#edf2fb;color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid #9cbcff}
+[hidden]{display:none!important}
+button svg,.ico{width:19px;height:19px;flex:none}
+.row,.brand,nav,.seg,#player,#legend,#layers,.stages,.stats,.amounts,.mast{display:flex;align-items:center}
+.grow{flex:1}
+.wrap{width:min(1270px,94%);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header>.row{height:72px;gap:16px}
+.brand{font-weight:750;font-size:20px;gap:11px}
+.chap{border-left:1px solid #ced6e4;padding-left:18px;color:var(--muted);font-size:14px}
+#help{color:#53637c;font-size:14px}
+.primary{background:var(--blue);color:white;padding:10px 18px;box-shadow:0 2px 4px #123a9f14}
+.primary:hover{background:#1845c3;color:white}
+#badge{background:#ffffff30;font-size:12px;padding:0 6px;border-radius:5px}
+.mast{justify-content:space-between;margin:26px 0 22px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:1px;line-height:1.3}
+h2{font-size:18px}h3{font-size:16px}
+nav{gap:4px;background:#e7edf7;border-radius:12px;padding:4px}
+nav button{color:#586987;font-size:14px;padding:9px 16px}
+nav .on{color:var(--blue);box-shadow:0 2px 5px #1c356112;background:white}
+#lab{display:grid;grid-template-columns:1.68fr 1fr;gap:20px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 3px 12px #172b4a05;min-width:0}
+.board{display:flex;flex-direction:column;position:relative}
+.tools{gap:8px;padding:17px 19px 10px}
+.chooser{position:relative}
+#topic{font-size:17px;padding:6px 8px;gap:10px}
+#topic svg:first-child,h2 svg,summary svg{color:var(--blue)}
+#topic svg:last-child{width:16px}
+#menu{position:absolute;top:calc(100% + 7px);left:0;padding:7px;z-index:5;background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 35px #18376324;max-height:min(65vh,490px);overflow:auto;width:max-content;min-width:268px}
+#menu button{display:flex;width:100%;justify-content:start;font-size:14px;gap:14px;padding:8px 12px}
+#menu small{color:var(--muted);font-size:12px;min-width:54px;text-align:left}
+#menu .on,.seg .on,.stages .on,.presets .on,.bton{background:var(--tint);color:var(--blue)}
+.seg{padding:3px;border-radius:10px;background:#f1f4f9}
+.seg button{font-size:13px;color:#64738b;padding:5px 12px}
+.seg button.on{background:white;box-shadow:0 1px 4px #1b365d16}
+#expand{color:#506078;padding:8px}
+.plot{position:relative;flex:1;min-height:clamp(395px,51vh,560px);background:radial-gradient(#e2e9f4 .8px,transparent 1px) center/18px 18px;margin:0 12px;isolation:isolate}
+#graph{position:absolute;width:100%;height:100%;overflow:visible;user-select:none;touch-action:none}
+#layers{position:absolute;left:14px;top:12px;align-items:flex-start;gap:7px;flex-direction:column}
+#layers button{font-weight:450;font-size:13px;color:#56667f;padding:2px 4px}
+#layers i{display:grid;place-items:center;width:15px;height:15px;border:1px solid #bfcce0;background:white;border-radius:4px}
+#layers .on i{background:var(--blue);border-color:var(--blue)}
+#layers svg{color:white;width:13px;height:13px}
+#hint{position:absolute;bottom:6px;right:10px;color:#72829b;font-size:12px;display:flex;align-items:center;gap:6px;pointer-events:none}
+#hint svg{width:15px}
+#legend{font-size:13px;flex-wrap:wrap;justify-content:center;gap:10px 27px;padding:14px 10px 18px;color:#54647c}
+.key{display:inline-flex;align-items:center;gap:8px}
+.key i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.key .stroke{height:3px;width:21px;position:relative}
+.stroke:after{content:"";position:absolute;left:7px;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--c)}
+#player{gap:8px;border-top:1px solid var(--line);padding:17px 21px}
+#player button{padding:8px;color:#415470}
+#player #play{width:44px;height:44px;border-radius:50%;color:white}
+#player #speed{padding:4px 10px;background:#f2f5fa;min-width:52px;font-size:14px}
+.track{position:relative;flex:1;margin:0 12px;height:26px}
+input[type=range]{margin:0;width:100%}
+#seek{position:absolute;inset:0;appearance:none;background:transparent;z-index:1}
+#seek::-webkit-slider-thumb{appearance:none;width:16px;height:16px;background:var(--blue);box-shadow:0 0 0 2px white,0 1px 6px #082d8480;border-radius:100%}
+#ticks{position:absolute;top:10px;left:7px;right:7px;background:linear-gradient(90deg,var(--blue) var(--p),#e1e7f2 var(--p));height:6px;border-radius:10px}
+#ticks i{position:absolute;width:3px;height:100%;background:white}
+#info{padding:23px 25px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+h2,.sidehead,summary,.line{display:flex;align-items:center;gap:9px}
+h2 svg{width:21px;height:21px}
+.sidehead small,.muted,small{color:var(--muted);font-weight:400;font-size:13px}
+.sidehead small{margin-left:auto}
+.stages{gap:6px;flex-wrap:wrap;margin-top:17px}
+.stages button{flex:1;background:#f3f6fb;color:#546580;font-size:13px;padding:8px 5px}
+.stages b{font-size:11px;font-weight:600;border:1px solid #b8c5d9;border-radius:50%;height:17px;min-width:17px;line-height:15px}
+.stages .on b{background:var(--blue);border-color:var(--blue);color:white}
+.desc{font-size:14px;line-height:1.85;color:#465771;margin-top:13px;min-height:52px}
+.section{border-top:1px solid var(--line);padding-top:17px}
+.line{justify-content:space-between;margin-bottom:12px}
+.link{color:var(--blue);font-size:13px;padding:3px 5px}
+.link svg{width:15px;height:15px}
+.formula{background:#f5f8fe;border:1px solid #e5ecfa;border-radius:12px;padding:13px 16px}
+.chem{display:flex;align-items:center;gap:7px;font-family:"Times New Roman","Microsoft YaHei",serif;font-style:italic;font-size:20px;justify-content:flex-start;white-space:nowrap}
+.chem strong{font:600 14px "Microsoft YaHei";color:var(--blue);margin-right:5px}
+.chem+.chem{margin-top:9px}
+.solid strong{color:var(--pink)}
+.larr,.paren{display:inline-grid;grid-template-rows:1fr 1fr;text-align:center;min-width:90px;font-size:17px;line-height:1.45;position:relative}
+.larr{flex:1;max-width:210px}
+.larr:before{content:"";position:absolute;height:1px;left:1px;right:3px;background:currentColor;top:50%}
+.larr:after{content:"";position:absolute;right:0;top:calc(50% - 3px);border-left:8px solid;border-top:3px solid transparent;border-bottom:3px solid transparent}
+.larr em,.paren em{font-size:15px;font-style:italic}
+.solid .larr{grid-template-rows:1fr 12px}
+.solid .larr:before{top:calc(100% - 12px)}.solid .larr:after{top:calc(100% - 15px)}
+.solid{align-items:baseline}.solid .larr{align-self:center;transform:translateY(-5px)}
+.paren{padding:0 14px;min-width:165px}
+.paren:before,.paren:after{position:absolute;top:-2px;font:42px/1.2 "Times New Roman";content:"("}
+.paren:before{left:0}.paren:after{right:0;content:")"}
+.stats,.amounts{justify-content:space-between;gap:12px}
+.meter{height:10px;border-radius:5px;background:#f1b2ca;overflow:hidden;display:flex;margin:12px 0}
+.meter i{background:#4376f6}
+.amounts{font-size:14px}.amounts b{font-size:16px}
+.stats>div{flex:1;font-size:15px;display:flex;align-items:center;gap:6px}
+.stats b{font-size:17px;margin-left:auto}
+.stats>div+div{border-left:1px solid var(--line);padding-left:15px}
+.comp{margin:12px 0 0;display:flex;gap:6px;height:7px}
+.comp i{border-radius:6px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.presets button{padding:5px 9px;border:1px solid var(--line);font-size:13px}
+#notes{margin-top:20px;padding:0 24px}
+summary{font-weight:600;font-size:16px;cursor:pointer;padding:18px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary small{margin-left:auto}
+details[open] summary svg:last-child{transform:rotate(180deg)}
+details+details{border-top:1px solid var(--line)}
+.copy{padding:0 0 21px;color:#4b5b73;line-height:1.9;font-size:14px}
+.copy p+p,#body p+p{margin-top:12px}
+footer{padding:23px 0 32px;color:#72819a;text-align:center;font-size:13px}
+#lab:fullscreen,#lab.full{background:#f3f6fb;overflow:auto;padding:2vw;min-height:100dvh}
+#lab.full{position:fixed;inset:0;z-index:10}
+dialog{color:inherit;border:none;padding:0;max-width:min(94%,720px);width:720px;border-radius:18px;max-height:90dvh;box-shadow:0 30px 120px #17294d40}
+dialog::backdrop{background:#13274866;backdrop-filter:blur(4px)}
+.modalhead{justify-content:space-between;padding:15px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:2}
+#body{padding:22px 26px 26px}
+.flow{overflow:auto;padding:8px 0 18px}
+.flow .chem{min-width:max-content;font-size:18px;gap:6px}
+.flow .larr{flex:none;min-width:90px;padding:0 7px}.flow .paren{min-width:140px}
+.flow .larr,.flow .paren{font-size:16px}.hl{background:#e9f1ff;color:var(--blue);border-radius:5px}
+#body h3{margin:14px 0}
+.soft{background:#f3f7ff;padding:13px 16px;border-radius:10px;font-size:14px;line-height:1.8}
+.slider{display:grid;grid-template-columns:25px 1fr 65px;gap:10px;margin-top:18px;align-items:center;text-align:right}
+.qnums{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin:16px 0}
+.qnums button,.opt{background:#f3f6fa;font-size:14px;font-weight:500}
+.qnums button{padding:6px 0}
+.qnums button.active{outline:2px solid var(--blue)}
+.opt{display:flex;text-align:left;justify-content:flex-start;width:100%;white-space:normal;margin:9px 0;padding:12px 16px;gap:16px}
+.good,.good:hover{background:#e3f7ef!important;color:#087554!important}.bad,.bad:hover{background:#fff0ef!important;color:#b63333!important}
+.actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:17px}
+#body input[type=number]{width:140px;padding:9px;border:1px solid #bfcde3;border-radius:8px}
+@media(max-width:1120px){#lab{grid-template-columns:minmax(0,1.45fr) minmax(370px,1fr);gap:14px}#info{padding:18px}.tools{padding:14px 12px 9px}#topic{font-size:15px}#hint{right:0;bottom:-7px}#legend{gap:16px}.stats>div+div{padding-left:8px}.stats{gap:7px}}
+@media(max-width:940px){#lab{display:flex;flex-direction:column}.wrap{max-width:800px}.plot{min-height:clamp(345px,68vw,530px)}.mast{gap:14px;flex-direction:column;align-items:flex-start;margin:17px 0}nav{width:100%}nav button{flex:1;padding:7px}#info{display:grid;grid-template-columns:1fr 1fr;gap:20px}#info>div{min-width:0}#info>div:nth-child(2){border:0;padding-top:0}.chap{display:none}#player{padding:11px 16px}.brand{font-size:18px}header>.row{height:64px;gap:8px}h1{font-size:25px}}
+@media(max-width:680px){
+.wrap{width:94%}header>.row{gap:4px}.brand{gap:6px;font-size:16px}.brand svg{width:29px}#help{font-size:0;gap:0;padding:8px}#practice{padding:7px 10px;font-size:13px}#badge{display:none}
+.mast{gap:11px;margin:16px 0 13px}h1{font-size:23px}
+nav button{font-size:12px;padding:5px 2px;line-height:1.6;flex-direction:column;gap:0}
+nav button:nth-child(2){flex:1.35}nav button:last-child{flex:1.26}
+.tools{flex-wrap:wrap;gap:2px;padding:10px 7px}.tools .seg button{font-size:12px;padding:4px 7px}#topic{font-size:14px;gap:5px;padding:6px 4px}#topic svg:first-child{display:none}#expand{padding:6px}
+.plot{margin:0;min-height:0;height:auto;flex:none;padding:5px 0 19px;display:flex;flex-direction:column}#graph{position:relative;width:100%;height:auto;aspect-ratio:1.17;order:1}#layers{position:static;flex-direction:row;padding:0 10px;flex-wrap:wrap;gap:4px}#layers button{font-size:12px}#hint{bottom:0;right:14px}
+#legend{gap:6px 13px;font-size:12px;padding:9px 4px 12px}.key{gap:5px}
+#player{padding:11px;gap:3px}#player button{padding:6px}#player #play{width:38px;height:38px}.track{margin:0 5px}
+#info{display:flex;padding:17px;gap:15px}#info>div:nth-child(2){border-top:1px solid var(--line);padding-top:14px}#notes{padding:0 15px;margin-top:14px}summary{font-size:15px}summary small{font-size:11px}footer{font-size:12px}
+#body{padding:16px}.actions button{font-size:13px;padding:8px}.qnums{gap:5px}.formula{padding:10px}.stats b{font-size:15px}.stats>div{gap:3px}
+}
+.sidehead .seg{margin-left:auto}.seg:empty{display:none}
+#topic .count{font-weight:500;font-size:12px;color:#5d7293;background:#f2f5fa;border-radius:6px;padding:2px 7px}
+#hint{bottom:auto;top:14px;right:9px}
+#info .chem strong{min-width:30px}
+.chem strong{font-style:normal}
+.chem strong:first-child{flex-shrink:0}
+.chem:has(+.below) strong{color:var(--pink)}
+.below .larr{height:28px}
+#info .chem{overflow-x:auto;overflow-y:hidden}
+#info .formula{padding:10px 15px}
+#info .solid{padding-top:6px}
+#info .chem+.chem{margin-top:4px}
+.stages:has(> :nth-child(4)) button{flex:1 0 29%}
+#printout{display:none}
+@media(min-width:941px) and (max-height:850px){
+header>.row{height:60px}.mast{margin:15px 0}#info{padding:16px 21px;gap:11px}.section{padding-top:12px}.stages{margin-top:10px}.desc{margin-top:9px}
+.line{margin-bottom:8px}#legend{padding:7px 0 13px}#player{padding:12px 18px}
+.tools{padding-top:10px}.presets{margin-top:9px}.meter{margin:9px 0}
+}
+@media(max-width:1100px){#topic .count{display:none}}
+@media(max-width:680px){#hint{top:auto;bottom:0}#topic .count{display:none}#info .formula{padding:9px 12px}.plot{padding-top:0}#graph{aspect-ratio:1.17}}
+@media(max-width:377px){.tools{justify-content:center}.tools .seg svg{display:none}.stages button{font-size:12px;gap:3px}.stats{font-size:12px}.stats>div+div{padding-left:4px}.stats>div{font-size:13px}.key{gap:4px}.stats b{font-size:13px}}
+@media print{
+body>header,body>main,body>dialog,dialog::backdrop{display:none!important}
+body{color:black;background:white;font-size:11pt}
+#printout{display:block}#printout h1{font-size:18pt;margin-bottom:10pt}
+#printout h2{margin-top:16pt;break-after:avoid}
+#printout section{break-inside:avoid;margin-top:12pt}
+#printout section div{display:grid;grid-template-columns:1fr 1fr;gap:3pt 10pt}
+#printout section p{margin:16pt 0}
+}
+@media print{
+body{font:10pt/1.38 "Microsoft YaHei",sans-serif}
+#printout h1{font-size:16pt;letter-spacing:2pt;color:#19366d;margin-bottom:5pt}
+#printout h2{color:#184ba6;font-size:13pt;border-bottom:1.3pt solid #2552ab;padding-bottom:4pt;margin:9pt 0 5pt}
+#printout h2:nth-of-type(2){break-before:page;margin:0 0 16pt}
+#printout section{margin-top:8pt}
+#printout section div{margin-top:2pt;gap:1pt 10pt}
+#printout section p{margin:10pt 0;color:#40516e}
+#printout h2:nth-of-type(2)~section{margin-top:16pt;font-size:11pt;line-height:1.55}
+#printout h2:nth-of-type(2)~section p{margin:22pt 0}
+}
+
+.flow .larr{max-width:none}.presets button{font-size:13px}
+@media(max-width:450px){.presets{gap:5px}.presets button{font-size:12px;padding:5px 7px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row">
+<div class="brand"><svg width="38" height="36" viewBox="0 0 40 38" aria-hidden="true"><path d="M20 1 29 17H11Z" fill="#2a59eb"/><path d="M10 19 19 35H1Z" fill="#159d91"/><path d="M30 19 39 35H21Z" fill="#ff963e"/><path d="M12 19H28L20 33Z" fill="#b1cdff"/></svg>材料科学基础</div>
+<div class="chap">第六章　相平衡和相图</div>
+<div class="grow"></div><button id="help" data-i="help">使用说明</button><button class="primary" id="practice" data-i="quiz">随堂练习 <span id="badge">20</span></button>
+</div></header>
+<main class="wrap">
+<div class="mast row"><h1>三元系统相图</h1>
+<nav><button>6.4.1 <span>组成表示法</span></button><button>6.4.2 <span>浓度三角形的性质</span></button><button>6.4.3 <span>相图的基本类型</span></button></nav></div>
+<div id="lab">
+<section class="card board">
+<div class="row tools"><div class="chooser"><button id="topic" aria-haspopup="true" aria-expanded="false"></button><div id="menu" hidden></div></div><div class="grow"></div><div id="views" class="seg"></div><button id="expand" title="进入全屏" aria-label="进入全屏"></button></div>
+<div class="plot" id="plot"><svg id="graph" viewBox="0 -22 610 508" role="img" aria-label="三元相图动画"></svg>
+<div id="layers"></div><span id="hint"></span></div>
+<div id="legend"></div>
+<div id="player"><button id="play" class="primary"></button><button id="prev" title="上一阶段" aria-label="上一阶段"></button><button id="next" title="下一阶段" aria-label="下一阶段"></button>
+<div class="track"><div id="ticks"></div><input type="range" min="0" max="10000" value="0" id="seek" aria-label="演示进度"></div>
+<button id="speed" title="切换播放速度">1×</button><button id="reset" title="回到起点" aria-label="回到起点"></button></div>
+</section>
+<section id="info" class="card"></section>
+</div>
+<section class="card" id="notes"></section>
+<footer>张联盟、黄学辉、宋晓岚 编《材料科学基础》第 2 版　武汉理工大学出版社　·　§ 6.4.1–6.4.3</footer>
+</main>
+<article id="printout"></article><dialog id="dialog"><div class="row modalhead"><h2 id="modalTitle"></h2><button id="close" aria-label="关闭"></button></div><div id="body"></div></dialog>
+<script>
+'use strict';
+const names=['A','B','C'], A=[1,0,0], B=[0,1,0], C=[0,0,1], V=[A,B,C], E=[.34,.36,.30];
+const q=(b,c)=>[1-b-c,b,c],mix=(a,b,t)=>a.map((x,i)=>x*(1-t)+b[i]*t), clamp=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),
+dist=(x,y)=>Math.hypot(...x.map((v,i)=>v-y[i])),same=(x,y)=>dist(x,y)<1e-7,
+sum=a=>a.reduce((s,x)=>s+x,0), norm=a=>a.map(x=>x/sum(a)),pct=x=>(100*clamp(x)).toFixed(1)+'%',
+det=(a,b,c)=>(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]),
+hit=(x,y,u,v)=>mix(x,y,det(u,v,x)/(det(u,v,x)-det(u,v,y))),
+edge=(i)=>norm(E.map((v,j)=>i===j?0:v)), eq=(v,i)=>v[i]/E[i];
+const titles=[
+['平行线法','双线法'],
+['等含量规则','等比例规则','背向线规则','杠杆规则','重心规则'],
+['一个低共熔点','一致熔融二元化合物','一致熔融三元化合物','不一致熔融二元化合物','不一致熔融三元化合物','低温稳定、高温分解','高温稳定、低温分解','多晶转变','三元连续固溶体','一个二元连续固溶体','液相分层']];
+const pages=[[297,298],[298,298,299,300,301],[305,306,308,311,313,315,315,316,318,319,319]];
+const notes=[
+['三条边分别代表 AB、BC、CA 二元系统。经过 M 作各边的平行线，在三组刻度上读出对面组元的质量分数。三个分数之和为 100%。','过 M 分别作 AC 和 BC 的平行线，与 AB 相交于 D、E。从 A 向 B 读数，AD、DE、EB 依次对应 B、C、A 的含量。'],
+['过 M 作平行于 AB 的直线。这条线上任意一点到 AB 的距离相等，所以 C 的含量相同。','由顶点 C 作射线交 AB 于 D。除 C 自身外，线上各点都有 w(A) ∶ w(B) = BD ∶ AD。','只有 C 析出时，液体中的 A、B 质量都不变。液相组成点沿 CM 延长线移动，直至出现第二种晶相或到达其他相界。','混合物总组成 P 位于两端点 M、N 之间。相的质量分数由对侧线段决定。若所有点改用摩尔分数，则对应的量也要改用物质的量。','重心位置取决于各相的量。三相等量时，合成点才位于几何中心。若液相点位于三晶相三角形外，要根据所在区域判断哪种晶相参与反应。'],
+['液态完全互溶，固态互不溶且不生成化合物。三个液相面投影为初晶区，交线投影成界线，三面交于 E。单箭头表示共熔界线的降温方向。切换立体图，可观察液相面怎样投影到底面。','S 位于 AB 上，且落在自己的初晶区内。CS 将原图分成 ASC 和 BSC 两个副三角形。CS 与对应界线的交点 m 为该界线的温度最高点，降温方向从 m 分别指向两个低共熔点。','三元化合物 S 位于自己的初晶区内。依次连接 S 与三个顶点，得到三个副三角形。总组成所在的副三角形决定最终晶相组合，内部配料分别在相应的低共熔点结束析晶。','S 在 AB 边上，却落在 B 初晶区。转熔点 P 处 L 与 B 反应。若 L 先耗尽，析晶在 P 结束。若 B 先耗尽，剩余液相可沿 PE 继续降温。第三种配料在界线上耗尽 B，随后穿过 S 初晶区。','三元化合物 S 的组成点在自身初晶区外。这里选双转熔的例子。R 周围一条界线指向 R，两条离开 R。液体与两种晶相共同生成 S。另一类单转熔反应可写作 L + A → S + B。','S 的初晶区与 AB 边分开。R 周围的 A、B、S 三个组成点共线，无法围成副三角形。冷却到 R 时固相间生成 S，液相只作为介质，固相平均组成不变。','S 在高温下稳定，降至 P 时分解为 A 和 B。P 是两进一出形式的过渡点，三个晶相的组成点仍共线。过渡点处反应不耗液，析晶会继续。','A 的高温型为 Aα，低温型为 Aβ。两种晶型的化学组成相同。转变等温线不标降温箭头。它可横穿初晶区，也可与一条或两条界线相交，交点处若四相平衡，则 F = 0。','三组元在液、固态都完全互溶。液相面与固相面之间为液体与固溶体共存区。每条结线穿过 M，液、固两相组成同时改变。最终只剩一种固溶体。','A、B 形成连续固溶体，C 独立析出。两初晶区之间的界线上，L、C 和固溶体三相平衡。最后一滴液体消失的位置取决于配料。','两液区内的结线连接同温下的两种液体。两液相的总组成仍遵循质量守恒。读图时要区分两液相的总组成点和两条分支上的实际液相组成点。']];
+function system(M){
+ const d={M,fields:[],edges:[],labels:{M},joins:[],steps:[]};
+ let l=M,s=null,r=1,ln='M',sn='';
+ d.add=(title,rx,f,end,L,name,Sname,solid,desc,note='',custom)=>{
+   const s1=r===1?(d.first||A):s;
+   const s2=end===1?s1:mix(L,M,1/(1-end));
+   const a={title,rx,f,end,L,ln,name,sn:sn||d.start,Sname,solid,desc,note,r,l,s:s1,S:s2,custom};
+   d.steps.push(a);d.labels[name]=L;d.labels[Sname]=s2;
+   l=L;s=s2;r=end;ln=name;sn=Sname;
+ };
+ d.firstStep=(x,X,D,name='D',title='初晶析出')=>{
+   d.first=X;d.start=x;
+   d.add(title,'L → '+x,2,dist(X,M)/dist(X,D),D,name,x,x,'液相组成点从 M 沿 '+x+'M 的延长线背离 '+x+'，向 '+name+' 移动。此时只析出 '+x+'，固相组成点保持不动。');
+ };
+ d.co=(rx,X,Y,L,name,Sname,solid,desc,title='沿界线共析')=>d.add(title,rx,1,det(X,Y,M)/det(X,Y,L),L,name,Sname,solid,desc);
+ d.last=(L,name,ph)=>d.add('三元共熔','L → '+ph,0,0,L,name,'M',ph,'液相组成固定在 '+name+'，温度保持不变。剩余液体逐渐耗尽，固相平均组成沿直线移到 M，析晶结束。','L 消失');
+ return d;
+}
+function state(a,t,M){
+ if(a.custom)return a.custom(t);
+ // Interpolate the inventories of each component, preserving a fixed total M.
+ const r=a.r*(1-t)+a.end*t;
+ return {r,L:r<1e-9?a.L:mix(a.l,a.L,t*a.end/r),S:r>1-1e-9?a.s:mix(a.s,a.S,t*(1-a.end)/(1-r))};
+}
+function basic(M){
+ const d=system(M),[i,j,k]=[0,1,2].sort((a,b)=>eq(M,b)-eq(M,a)),[x,y,z]=[i,j,k].map(h=>names[h]);
+ const D=mix(V[i],M,1/(1-M[i]+E[i]*eq(M,j))),X=V[i],Y=V[j];
+ V.forEach((v,h)=>{
+  d.fields.push([names[h],[v,edge((h+1)%3),E,edge((h+2)%3)],mix(v,E,.52)]);
+  d.edges.push([edge(h),E]);
+ });
+ Object.assign(d.labels,{E,'e₁':edge(2),'e₂':edge(0),'e₃':edge(1)});
+ if(!same(M,D))d.firstStep(x,X,D);
+ else {d.first=same(D,E)?E:edge(k); d.start=same(D,E)?'M':'F'}
+ if(!same(D,E)) d.co('L → '+x+' + '+y,X,Y,E,'E','F',x+' + '+y,'液相沿共熔界线移向 E，同时析出 '+x+' 和 '+y+'。固相平均组成沿 '+x+y+' 边移向 F，液、固组成点与 M 始终共线。');
+ d.last(E,'E','A + B + C');
+ if(same(D,E)){
+   if(d.steps.length===2){d.steps[0].name='E';delete d.labels.D;d.steps[0].desc='液相沿 '+x+'M 延长线直接到达 E，跳过沿界线移动的阶段。';}
+   else{d.steps[0].ln='E';d.steps[0].desc='M 与 E 重合。三种晶相同时析出，液相和固相平均组成均位于 E，直至液体全部耗尽。'}
+ }
+ if(same(D,M)&&!same(M,E)){d.labels.F=edge(k);d.steps[0].desc='配料位于共熔界线上。冷却时两种晶体同时开始析出，固相平均组成固定在 F，液相移向 E。'}
+ return d;
+}
+function example(k,variant){
+ if(k===1||k===2){
+  const tri=k===2,S=tri?q(.34,.32):q(.50,0),H=q(.18,.41),J=q(.41,.41),K=q(.42,.14),m=hit(C,S,H,J),
+   u=tri?hit(A,S,H,K):q(.26,0),v=tri?hit(B,S,J,K):q(.74,0),w=q(0,.50),z=q(.50,.50),
+   D=mix(H,m,.66),M=mix(C,D,.56),d=system(M);
+  d.fields=[['A',[A,...(tri?[q(.5,0),K]:[]),u,H,w],q(.10,.19)],['B',[B,z,J,v,...(tri?[K,q(.5,0)]:[])],q(.71,.19)],['C',[C,w,H,J,z],q(.14,.72)],['S',[u,...(tri?[K]:[]),v,J,H],q(.368,.264)]];
+  d.edges=[[w,H],[z,J],[m,H],[m,J],[u,H],[v,J],...(tri?[[u,K],[v,K],[q(.5,0),K]]:[])];
+  d.joins=[[C,S],...(tri?[[A,S],[B,S]]:[])];Object.assign(d.labels,{S,'E₁':H,'E₂':J,m,...(tri?{'E₃':K}:{})});
+  d.firstStep('C',C,D);d.co('L → C + S',C,S,H,'E₁','F','C + S','液相沿界线向 E₁ 移动，同时析出 C 和化合物 S。固相平均组成沿 CS 移向 F。');
+  d.last(H,'E₁','A + S + C');return d;
+ }
+ if(k===3){
+  const S=q(.46,0),P=q(.182,.40),H=q(.108,.28),w=q(0,.52),z=q(.58,.42),f=mix(q(.32,0),P,.48),cross=variant===2,
+  M=cross?mix(S,f,.66):mix(B,mix(P,z,.13),variant?.95:.52),D=cross?hit(B,M,q(.32,0),P):mix(P,z,.13),d=system(M);
+  d.fields=[['A',[A,q(.12,0),H,w],q(.049,.18)],['B',[B,z,P,q(.32,0)],q(.665,.17)],['C',[C,w,H,P,z],q(.19,.63)],['S',[q(.12,0),q(.32,0),P,H],q(.20,.13)]];
+  d.edges=[[w,H],[z,P],[q(.12,0),H],[q(.32,0),P,2],[P,H]];d.joins=[[C,S]];Object.assign(d.labels,{S,P,E:H});
+  if(cross){
+   const G=hit(S,M,P,H);
+   d.firstStep('B',B,D,'e');
+   d.co('L + B → S',B,S,f,'f','S','B + S','液相沿转熔界线移动，回吸 B 并生成 S。到达 f 时，B 已被完全回吸，固相只剩 S。','界线转熔');
+   d.add('穿相区','L → S',2,dist(S,M)/dist(S,G),G,'g','S','S','B 耗尽后，液相离开转熔界线，沿 SM 延长线穿过 S 初晶区。此时只析出 S，自由度从 1 增至 2。');
+   d.co('L → S + C',S,C,H,'E','h','S + C','到达 g 后，液相沿共熔界线移向 E，固相平均组成离开 S 向 h 移动。');
+   d.last(H,'E','A + S + C');return d;
+  }
+  d.firstStep('B',B,D,'a');d.co('L → B + C',B,C,P,'P','b','B + C','沿界线同时析出 B 和 C，液相到达 P。');
+  d.add('单转熔','L + B → S + C',0,variant?det(C,S,M)/det(C,S,P):0,P,'P',variant?'d':'M','B + C + S',variant?'B 先耗尽，液相仍有剩余。固相平均组成到达 CS 线上的 d，转熔结束。':'液体先耗尽，B 仍有剩余。此时析晶在 P 结束，产物为 B、C 和 S。',variant?'B 消失':'L 消失');
+  if(variant){d.co('L → S + C',S,C,H,'E','h','S + C','液体离开 P 沿 PE 继续冷却，固相平均组成在 SC 线上移动。');d.last(H,'E','A + S + C')}
+  return d;
+ }
+ if(k===4){
+  const S=q(.37,.22),R=q(.23,.43),H=q(.10,.55),J=q(.32,.59),w=q(0,.61),z=q(.36,.64),D=mix(q(.51,0),R,.62),M=mix(A,D,.55),d=system(M),m=hit(C,S,H,J);
+  d.fields=[['A',[A,q(.51,0),R,H,w],q(.105,.19)],['B',[B,z,J,R,q(.51,0)],q(.63,.18)],['C',[C,w,H,J,z],q(.12,.76)],['S',[R,J,H],q(.20,.525)]];
+  d.edges=[[q(.51,0),R],[R,H,2],[R,J,2],[w,H],[z,J],[m,H],[m,J]];d.joins=V.map(v=>[v,S]);Object.assign(d.labels,{R,S,'E₁':H,'E₂':J});
+  d.firstStep('A',A,D);d.co('L → A + B',A,B,R,'R','F','A + B','界线上同时析出 A 和 B。固相平均组成沿 AB 移动。');
+  d.add('双转熔','L + A + B → S',0,0,R,'R','M','A + B + S','M 位于 ABS 内。R 处液体同时回吸 A 和 B，生成 S。此配料的液相先用完，两种原有晶相均有剩余。','L 消失');return d;
+ }
+ if(k===5||k===6){
+  const low=k===5,S=q(low?.26:.45,0),R=low?q(.33,.22):q(.36,.23),H=low?q(.405,.40):q(.28,.405),P=q(.163,.435),w=q(0,.53),z=q(.54,.46),D=mix(q(low?.4:.26,0),R,.52),M=mix(A,D,low?.86:.68),d=system(M);
+  d.fields=low?[['A',[A,q(.4,0),R,P,w],q(.10,.21)],['S',[R,P,H],q(.282,.354)],['B',[B,z,H,R,q(.4,0)],q(.64,.15)],['C',[C,w,P,H,z],q(.152,.69)]]:
+  [['A',[A,q(.26,0),R,H,w],q(.10,.23)],['S',[q(.26,0),q(.66,0),R],q(.405,.08)],['B',[B,z,H,R,q(.66,0)],q(.67,.2)],['C',[C,w,H,z],q(.17,.66)]];
+  d.edges=[[q(low?.4:.26,0),R],[R,H],[z,H],...(low?[[R,P,2],[w,P],[P,H]]:[[w,H],[q(.66,0),R]])];d.joins=low?[[C,S]]:[];Object.assign(d.labels,{S,E:H,...(low?{R,P}:{P:R})});
+  const n=low?'R':'P',ph=low?'A + B':'A + S',after=low?'S + B':'A + B';
+  d.firstStep('A',A,D);d.co('L → '+ph,A,B,R,n,'G',ph,'液相沿界线到达过渡点 '+n+'，固相组成点移到 AB 边上的 G。');
+  d.add(low?'生成 S':'分解 S',low?'A + B → S':'S → A + B',0,M[2]/R[2],R,n,'G','A + B + S','在液相存在时发生固相反应。固相种类改变，液相量和两相的平均组成均不变。',low?'A 消失':'S 消失');
+  d.co('L → '+after,A,B,H,'E','F',after,'离开过渡点后继续析出 '+after+'，液相沿界线移动到低共熔点。');
+  d.last(H,'E',after+' + C');return d;
+ }
+ if(k===7||k===10){
+  const sep=k===10,M=q(.125,.055),d=basic(M),D=d.labels.D,T=mix(A,D,sep?.52:.6),U=mix(A,D,.83);
+  d.steps=[];const g=system(M);g.firstStep(sep?'A':'Aα',A,T,sep?'L₁':'N');
+  if(sep){
+    g.add('液相分层','L₁ → L₂ + A',1,dist(A,M)/dist(A,U),U,'Lₙ','A','A','总液相点沿 AM 延长线移动，两种液体的组成位于同一条结线两端，L₁ 逐渐减少。');
+    d.split=[T,U];
+  } else {
+    g.add('晶型转变','Aα → Aβ',1,dist(A,M)/dist(A,T),T,'N','A','Aα + Aβ','液相在场，Aα 等温转变为 Aβ。化学组成不变，液相量保持不变。转变完成后才继续降温。','Aα 消失');
+    g.start='A';g.steps[0].sn='A';g.steps[0].Sname='A';delete g.labels['Aα'];d.iso=[q(1-T[0],0),q(0,1-T[0])];
+  }
+  const x=sep?'A':'Aβ';
+  g.add('继续析晶','L → '+x,2,dist(A,M)/dist(A,D),D,'D','A',x,'继续析出 '+x+'，液相移向 A、B 初晶区之间的界线。');
+  g.co('L → '+x+' + B',A,B,E,'E','F',x+' + B','液相沿 DE 移动，固相平均组成沿 AB 边移动。');g.last(E,'E',x+' + B + C');
+  return Object.assign(d,{steps:g.steps,labels:{...d.labels,...g.labels}});
+ }
+ if(k===8){
+  const M=q(.29,.41),d=system(M);
+  const fn=t=>{const b=.034+.092*t,c=.215-.04*t;return {r:1-t,L:q(M[1]-t*b,M[2]-t*c),S:q(M[1]+(1-t)*b,M[2]+(1-t)*c)}};
+  d.fields=[['S',[A,B,C],q(.20,.15)]];d.first=fn(0).S;d.start='S₁';d.labels['S₁']=d.first;
+  d.add('连续析晶','L → S',2,0,fn(1).L,'Lₙ','M','S','两相组成均随温度改变，固溶体平均组成逐渐接近 M。拖动时间轴，观察结线绕 M 转动。','',fn); return d;
+ }
+ const H=q(0,.38),J=q(.62,.38),D=q(.24,.38),M=mix(C,D,.71),U=q(.47,.38),d=system(M);
+ d.fields=[['C',[C,H,J],q(.18,.64)],['S₍AB₎',[A,B,J,H],q(.56,.155)]];d.edges=[[H,J]];d.firstStep('C',C,D);
+ d.add('共同析晶','L → C + S',1,0,U,'Lₙ','M','C + S','液相沿界线移动，C 与 AB 固溶体共同析出。连结 C 和 M 的直线与 AB 的交点给出最终固溶体组成。');
+ d.labels['Sₙ']=hit(C,M,A,B);d.joins=[[C,d.labels['Sₙ']]];return d;
+}
+
+
+
+const $=id=>document.getElementById(id), icons={
+ help:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M9.3 9a2.7 2.7 0 1 1 4 2.5Q12 12 12 14M12 17h.01',
+ quiz:'M13 4H5q-2 0-2 2v13q0 2 2 2h13q2 0 2-2v-7M17 3l4 4M9 12l9-10 4 4-10 10-4 1z',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',down:'M6 9l6 6 6-6',
+ expand:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',close:'M5 5l14 14M5 19 19 5',
+ play:'M6 4v16l13-8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',
+ reset:'M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6',prev:'M6 5v14M19 5v14L9 12z',next:'M18 5v14M5 5v14l10-7z',
+ check:'M4 12l5 5L20 6',move:'M3 12h18M12 3v18M6 9l-3 3 3 3m12-6 3 3-3 3m-9-9 3-3 3 3m-6 12 3 3 3-3',
+ pulse:'M2 13h5l3-9 4 16 3-10 2 3h3',book:'M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',arrow:'M4 12h16m-6-6 6 6-6 6',bulb:'M9 18h6M10 22h4M8 15Q0 4 12 2q12 2 4 13',
+ cube:'M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10',plane:'M12 3 2 20h20zM7 12h10L12 20z'};
+const icon=n=>'<svg class="ico" viewBox="0 0 24 24" fill="'+(['play','pause'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.85" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+icons[n]+'"/></svg>';
+const colors=['#098d82','#e87c25','#265ce4'],ink='#1d3252',liq='#195bea',sol='#d63373',vio='#8954c9',grey='#516783';
+const key=(c,s,bar=false)=>'<span class="key"><i style="--c:'+c+'" class="'+(bar?'stroke':'')+'"></i>'+s+'</span>';
+let sec=2,k=0,variant=0,M=[.29,.11,.60],readM=[.5,.3,.2],model,playing=false,speed=1,pos=.25,grid=true,route=true,lever=true,three=false,angle=0,heat=false,stage=-1,frame=0;
+const graph=$('graph'),type=()=>sec===2,free=()=>type()&&!k&&!three;
+const proj=p=>[305+486*(p[1]+p[2]/2-.5),438-420.888*p[2]];
+function draw(d,o,index,u){
+ const is3=type()&&three, T=p=>Math.max(...p.map((x,i)=>x/E[i]))-1;
+ function space(p,h=0){
+   const x=p[1]+p[2]/2-.5,y=p[2]*.866-.29;
+   return [305+(x*Math.cos(angle)-y*Math.sin(angle))*460,318-(x*Math.sin(angle)+y*Math.cos(angle))*208-(h?38+h*49:0)];
+ }
+ const xy=is3?p=>space(p):proj,top=is3?p=>space(p,T(p)+.00001):proj;
+ let svg='<defs>'+['#88e3cc','#ffc279','#9cbeff','#c8a3f9'].map((c,i)=>'<linearGradient id="g'+i+'" x1="'+[0,1,.5,0][i]+'" y1="'+[1,1,0,0][i]+'" x2="'+[1,0,.5,1][i]+'" y2="'+[0,0,1,1][i]+'"><stop stop-color="'+c+'" stop-opacity=".78"/><stop offset="1" stop-color="'+c+'" stop-opacity=".23"/></linearGradient>').join('')+'</defs>';
+ const line=(a,b,c=ink,w=1.6,dash='')=>{svg+='<path d="M'+a+'L'+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+dash+'"/>'};
+ const poly=(pts,c,w=0,stroke='none')=>{svg+='<polygon points="'+pts.join(' ')+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linejoin="round"/>'};
+ const text=([x,y],s,c=ink,z=17,weight=600,outline=0)=>{svg+='<text x="'+x+'" y="'+y+'" text-anchor="middle" dominant-baseline="central" font-size="'+z+'" font-weight="'+weight+'" fill="'+c+'" stroke="white" stroke-width="'+outline+'" paint-order="stroke" stroke-linejoin="round">'+s+'</text>'};
+ const dot=([x,y],c,r=5,stroke='white',w=2)=>{svg+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="'+stroke+'" stroke-width="'+w+'"/>'};
+ function arrow(a,b,c,n=1,t=.46){
+  const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<24)return;
+  let x=dx/len,y=dy/len;
+  for(let j=0;j<n;j++){const [X,Y]=mix(a,b,t+j*7/len);poly([[X+6*x,Y+6*y],[X-5*x-4*y,Y-5*y+4*x],[X-5*x+4*y,Y-5*y-4*x]],c)}
+ }
+ const aux=(a,b,c,w=2,ds='')=>line(xy(a),xy(b),c,w,ds);
+ poly(V.map(xy),'#fbfdff',1.7,ink);
+ if(!is3)d.fields.forEach(([n,v])=>poly(v.map(xy),'url(#g'+(n[0]==='S'?3:names.indexOf(n))+')'));
+ if((grid&&!is3)||!type())for(let i=1;i<=9;i++)for(let j=0;j<3;j++){
+  let a=V[j],b=V[(j+1)%3],c=V[(j+2)%3],t=i/10,p=mix(b,a,t),v=mix(c,a,t);
+  aux(p,v,'#49688840',.95);
+  if(!is3){
+   const [x,y]=xy(v),dx=[0,1,-1][(j+2)%3];
+   // AB reads B, BC reads C, CA reads A.
+   const [hx,hy]=[[ -1,-.45],[0,1],[1,-.45]][j];
+   line([x,y],[x+5*hx,y+5*hy],grey,1);
+   if(!type()||i%2===0)text([x+21*hx,y+18*hy],i*10,grey,15,500,3);
+  }
+ }
+ poly(V.map(xy),'none',2,ink);
+ if(is3){
+   poly(V.map(p=>space(p,.00001)),'#c3d4f550',1.3,grey);
+   const z=[585,409];line(z,[585,80]);arrow(z,[585,80],ink,1,.99);text([585,55],'T');
+   V.forEach(p=>line(xy(p),top(p),grey,1.4,'5 5'));
+   d.edges.forEach(([a,b])=>{aux(a,b,grey,1.2,'5 5');line(xy(a),top(a),grey,1.2,'5 5')});
+   for(const [n,vs] of [...d.fields].sort((a,b)=>xy(a[1][0])[1]-xy(b[1][0])[1])){
+     poly(vs.map(top),'url(#g'+names.indexOf(n)+')',1.6,ink);
+     if(grid)for(let j=1;j<12;j++){
+       const pts=[];vs.forEach((p,i)=>{let v=vs[(i+1)%vs.length],t=(j/5-T(p))/(T(v)-T(p));if(t>=0&&t<=1)pts.push(top(mix(p,v,t)))});
+       if(pts.length===2)line(...pts,'#25406e50',.9);
+     }
+   }
+   aux(d.M,o.L,liq,1.7,'5 5');line(top(o.L),xy(o.L),liq,1.4,'5 5');line(top(d.M),xy(d.M),grey,1.4,'5 5');
+ }
+ d.edges.forEach(([p,v,n])=>{let a=top(p),b=top(v);line(a,b,'#3b516a',2.1);arrow(a,b,'#354960',n,.34)});
+ if(lever)d.joins.forEach(([p,v])=>aux(p,v,vio,1.7,'6 5'));
+ if(d.iso){aux(...d.iso,vio,2.4,'6 4');text(xy(q(.063,.08)),'Aα',vio,17,700,3);text(xy(q(.097,.244)),'Aβ',vio,17,700,3)}
+ if(d.split){
+   const [p,v]=d.split;
+   function pair(t){const mid=mix(p,v,t),w=.088-.030*t;return [q(mid[1]-w*t,mid[2]),q(mid[1]+w*(1-t),mid[2])]}
+   const [x,y]=pair(0),[z,w]=pair(1);
+   poly([x,y,w,z].map(xy),'#c7b3ff',1.4,vio);
+   for(let t=0;t<=1;t+=.2)aux(...pair(t),vio,1.2);
+   if(index===1){const pts=pair(dist(o.L,p)/dist(v,p));aux(...pts,vio,2.7);pts.forEach((p,i)=>{dot(xy(p),vio);text(mix(xy(p),[xy(p)[0]+(i?24:-24),xy(p)[1]],1),i?'L₂':'L₁',vio,16,600,4)})}
+ }
+ const labels=[],park=[];
+ const label=(p,n,c=ink,z=18,dx=14,dy=-15,face=xy)=>{labels.push([face(p),n,c,z,dx,dy])};
+ if(type()){
+  if(route)d.steps.forEach((a,j)=>{
+   const curve=a.custom?Array.from({length:24},(_,idx)=>a.custom(idx/23)):null;
+   for(const [key,c,f] of [['L',liq,top],['S',sol,xy]]){
+     const points=curve?curve.map(x=>x[key]):[key==='L'?a.l:a.s,a[key]];
+     for(let t=1;t<points.length;t++){
+       let p=f(points[t-1]),v=f(points[t]);line(p,v,c,2.5,curve?'':'6 6');
+       if(!curve)arrow(heat?v:p,heat?p:v,c,1,.70)
+     }
+     if(!curve&&j<=index)line(f(points[0]),j<index?f(points[1]):f(o[key]),c,3.6);
+   }
+  });
+  if(lever&&o.r>1e-6&&o.r<.999999)aux(o.L,o.S,'#354463',1.9,'4 5');
+ }else{
+  d.lines.forEach(v=>aux(...v));if(d.tri)poly(d.tri.map(xy),'#b4ceff4d',2,liq);
+ }
+ for(const [n,p] of Object.entries(d.labels)){
+  if(n==='M'||names.includes(n)||(!is3&&same(p,d.M)&&n!=='E')||(!route&&['D','F','a','b','h','d','G'].includes(n)))continue;
+  const face=is3&&n!=='F'?top:xy;
+  dot(face(p),n==='F'?sol:ink,n==='E'?6:4.5);
+  label(p,n,n==='F'?sol:ink,n[0]==='e'?16:18,n==='D'?-16:16,n==='E'?13:-14,face);
+ }
+ V.forEach((v,i)=>{
+  const [x,y]=xy(v);dot([x,y],colors[i],6.8);
+  if(!is3){const p=[x+[-20,20,0][i],y+[8,8,-21][i]];text(p,names[i],colors[i],23,750,4);park.push([...p,14,14])}
+  else {label(v,names[i],colors[i],20,10,16);label(v,names[i]+'′',colors[i],18,0,-15,top)}
+ });
+ const focus=(p,c,n,f=xy,dx=18,dy=-13)=>{
+    const pt=f(p);dot(pt,c+'22',14,'none',0);dot(pt,c,8,'white',2.4);
+    if(n)labels.unshift([pt,n,c,19,dx,dy]);
+ };
+ if(type()&&o.r<.999999)focus(o.S,sol,'',xy,-19,-8);
+ if(type()&&o.r>.000001)focus(o.L,liq,is3?'L':'',top,18,4);
+ if(d.M)focus(d.M,ink,'M',xy,19,-8);
+ if(d.extra)for(const [p,n,c] of d.extra)focus(p,c,n);
+ if(!is3)for(const [n,,p] of d.fields){
+  if(n==='A'&&d.iso)continue;
+  let [x,y]=xy(p);const large=k===0||k===7||k===10;if(large&&n==='C')y-=23;
+  labels.push([[x,y],large?n+' 初晶区':n,n[0]==='S'?vio:colors[names.indexOf(n)],large?18:20,0,0]);
+ }
+ if(type()&&!is3){for(const p of [o.L,o.S,d.M])park.push([...xy(p),8,8])}
+ for(const [[x,y],n,c,z,dx,dy] of labels){
+  const w=n.length>3?39:7*n.length+3,h=z*.55;
+  const options=[[dx,dy],[-dx,dy],[dx,-dy],[-dx,-dy],[0,-22],[0,22],[-23,0],[23,0],[-28,-22],[28,22],[32,-20],[-30,21],[0,-38],[0,38],[41,-34],[-41,-34],[0,-57],[0,57]];
+  const [a,b]=options.map(([u,v])=>[x+u,y+v]).find(([u,v])=>u>w&&u<610-w&&v>h&&v<472-h&&!park.some(([r,s,W,H])=>Math.abs(r-u)<W+w&&Math.abs(s-v)<H+h))||[x+dx,y+dy];
+  text([a,b],n,c,z,650,n.length>3?2:4);park.push([a,b,w,h]);
+ }
+ graph.innerHTML=svg;
+}
+
+const nav=[...document.querySelectorAll('nav button')],list=(arr,i,attr='data-v')=>arr.map((n,j)=>'<button '+attr+'="'+j+'" class="'+(j===i?'on':'')+'" aria-pressed="'+(j===i)+'">'+n+'</button>').join('');
+for(const el of document.querySelectorAll('[data-i]'))el.insertAdjacentHTML('afterbegin',icon(el.dataset.i));
+for(const n of ['prev','next','expand','reset','close'])$(n).innerHTML=icon(n);
+function make(){return type()?k?example(k,variant):basic(M):null}
+function theory(){
+ let m=readM,d={fields:[],edges:[],labels:{},lines:[],joins:[],M:m},[a,b,c]=m;
+ const P=q(.22,.20),Q=q(.56,.28),u=pos;
+ if(!sec){
+  if(!k)V.forEach((v,i)=>d.lines.push([mix(V[(i+1)%3],v,m[i]),mix(V[(i+2)%3],v,m[i]),colors[i],2.8]));
+  else{
+    let D=q(b,0),H=q(1-a,0);Object.assign(d.labels,{D,E:H});d.lines=[[m,D,grey,2,'6 4'],[m,H,grey,2,'6 4'],[A,D,colors[1],6],[D,H,colors[2],6],[H,B,colors[0],6]];
+  }
+ }else if(k===0||k===1){
+  const x=k===0?q(0,.38):C,y=k===0?q(.62,.38):q(.4,0);
+  d.lines=[[x,y,liq,3]];d.M=mix(x,y,u);if(k)d.labels.D=y;
+ }else if(k===2){
+  d.M=q(.16,.55);let L=mix(C,d.M,1/(1-.30*u));d.lines=[[C,d.M,grey,2,'6 5'],[d.M,L,liq,3]];d.extra=[[L,'L',liq]];
+ }else if(k===3){
+  d.M=P;d.labels.N=Q;const p=mix(P,Q,u);d.lines=[[P,p,colors[1],4],[p,Q,colors[0],4]];d.extra=[[p,'P',liq]];
+ }else{
+  const x=q(.24,.22),y=q(.54,.22),z=q(.30,.53),p=[mix(mix(x,y,.40),z,.2+.5*u),mix(z,mix(x,y,.5),1.12+.38*u),mix(mix(x,y,.5),z,1.14+.63*u)][variant];
+  d.tri=[x,y,z];d.labels={N:y,Q:z};d.M=x;d.extra=[[p,'P',vio]];
+  d.lines=variant===1?[[p,z,vio,2,'5 4']]:[[x,p,vio,2,'5 4'],[y,p,vio,2,'5 4']];
+ }
+ return d;
+}
+function amt(v){
+ return '<div class="stats">'+v.map((x,i)=>'<div>'+key(colors[i],names[i])+'<b>'+pct(x)+'</b></div>').join('')+'</div><div class="comp">'+v.map((x,i)=>'<i style="background:'+colors[i]+';flex:'+Math.max(0,x)+'"></i>').join('')+'</div>';
+}
+const larr=(a,b='',on=false)=>'<span class="larr '+(on?'hl':'')+'"><span>'+a+'</span><em>'+b+'</em></span>';
+const par=(a,b,on)=>'<span class="paren '+(on?'hl':'')+'"><span>'+a+'</span><em>'+b+'</em></span>';
+function rev(s){return s.split(' → ').reverse().join(' → ')}
+function formula(arr,hot=-1){
+ let steps=heat?[...arr].reverse():arr;
+ let l='<div class="chem"><strong>液相</strong>'+(heat?steps[0].name:steps[0].ln),
+ s='<div class="chem solid"><strong>固相</strong>'+(heat?steps[0].Sname:steps[0].sn);
+ for(const a of steps){
+   const on=model.steps[hot]===a,F='F = '+a.f;
+   if(heat){
+     const i=model.steps.indexOf(a),gone=(i===0?a.solid:model.steps[i-1].solid!==a.solid?a.solid.split(' + ').find(p=>!model.steps[i-1].solid.includes(p)):'');
+     s+=larr(rev(a.rx),F,on)+(i===0?'':a.sn)+(gone?'<small>（'+gone+' 消失）</small>':'');
+     l+=larr('','',on)+a.ln;
+   }else{
+     l+=a.note?par(a.rx,F+'，'+a.note,on):larr(a.rx,F,on)+a.name;
+     s+=larr(a.solid,'',on)+a.Sname;
+   }
+ }
+ return (heat?s.replace('chem solid','chem')+'</div>'+l.replace('class="chem"','class="chem below"'):l+'</div>'+s)+'</div>';
+}
+function show(title,body){pause();$('modalTitle').textContent=title;$('body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
+$('close').onclick=()=>$('dialog').close();
+$('dialog').addEventListener('click',e=>{if(e.target===$('dialog')&&e.target.getBoundingClientRect().top>e.clientY)$('dialog').close()});
+$('help').onclick=()=>show('使用说明','<h3>选小节和图例</h3><p>用页首三个小节切换内容，点击图左上角的标题可展开全部示例。默认进入 6.4.3 的单低共熔点示例。</p><h3>做一次冷却实验</h3><p>在平面投影图内拖动 M，或点选预设配料。按播放键或空格播放，拖动进度条逐段观察。前后切换键跳到相邻阶段，倍速键可调整速度。立体图可左右拖动旋转。</p><h3>读懂两行反应式</h3><p>上行跟踪液相，下行跟踪固相平均组成。F 表示定压自由度，图中斜体字母所在的点用作路径标记。切换加热时先读固相。阶段内按质量守恒插值，时间轴表示反应进度，不代表实验时间。图为教学示意，所有含量均按质量计。</p><h3>随堂练习</h3><p>20 道题，每题 5 分。答案只保存在当前浏览器，可按错题回看演示或重新作答。</p>');
+function flow(){show(heat?'加热熔融路线':'冷却析晶路线','<div class="flow">'+formula(model.steps,stage)+'</div><p class="soft">蓝色底纹标记当前阶段。箭头上方为反应或晶相组合，F 为定压自由度。括号表示在指定组成点发生的变化。长式可横向滑动。</p>'+model.steps.map((a,i)=>heat?model.steps.length-1-i:i).map((i,j)=>'<button class="link" data-goto="'+i+'">'+(j+1)+'　'+stageName(i)+'</button>').join(''));alignFormula();$('body').querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{$('dialog').close();jump(+b.dataset.goto)})}
+function stageName(i){return heat?['共熔起始','沿界线熔融','完全熔融'][model.steps[i].f]:model.steps[i].title}
+function detail(i){
+ const a=model.steps[i];
+ if(!heat)return a.desc;
+ if(a.f===0&&model.steps.length===1)return '共熔组成的三种晶体在同一温度下共同熔化，液相和固相的平均组成都等于 M。';if(a.f===0)return '加热至低共熔温度，最先出现 E 组成的液相。温度不变，固相平均组成从 M 向 '+a.sn+' 移动。';
+ if(a.f===1&&i===0)return '继续升温，两种晶相一起熔化。液相由 E 返回 M，最后固相完全消失。';if(a.f===1)return '继续升温，液相由 E 沿界线返回 '+a.ln+'，固相平均组成向 '+a.sn+' 移动。';
+ return '剩余的 '+a.sn+' 逐渐熔化，液相组成趋近 M。最后一点晶体消失时，熔体组成与总组成相同。';
+}
+function assemble(i){
+ const d=model,a=d.steps[i],ids=d.steps.map((a,j)=>j);if(heat)ids.reverse();
+ const buttons=ids.map((v,j)=>'<button class="'+(i===v?'on':'')+'" data-step="'+v+'"><b>'+(j+1)+'</b>'+stageName(v)+'</button>').join('');
+ $('info').innerHTML='<div><div class="sidehead"><h2>'+icon('pulse')+(heat?'加热熔融过程':'冷却析晶过程')+'</h2>'+(k===0?'<div class="seg">'+list(['冷却','加热'],+heat,'data-heat')+'</div>':'<small>定压平衡</small>')+'</div><div class="stages">'+buttons+'</div><p class="desc">'+detail(i)+'</p></div>'+
+ '<div class="section"><div class="line"><h3>相平衡表达式</h3><button id="flow" class="link">完整路线 '+icon('arrow')+'</button></div><div class="formula">'+formula([a])+'</div></div>'+
+ '<div class="section"><div class="line"><h3>液相与固相含量</h3><small id="phase"></small></div><div id="meter"></div></div>'+
+ '<div class="section"><div class="line"><h3>总组成 M</h3><small>质量分数 / wt%</small></div>'+amt(d.M)+
+ (k===0?'<div class="presets">'+['C 初晶区','A 初晶区','B 初晶区','低共熔点 E'].map((s,j)=>'<button data-m="'+j+'">'+s+'</button>').join('')+'</div>':k===3?'<div class="presets">'+list(['1 · L 先消失','2 · B 先消失','3 · 穿相区'],variant,'data-case')+'</div>':'')+'</div>';
+ $('flow').onclick=flow;
+}
+function bar(r,n1='液相',n2='固相'){
+ return '<div class="meter"><i style="width:'+r*100+'%"></i></div><div class="amounts">'+key(liq,n1)+'<b>'+pct(r)+'</b>'+key(sol,n2)+'<b>'+pct(1-r)+'</b></div>';
+}
+function theoryInfo(d){
+ if(stage!==0){
+ $('info').innerHTML='<div><h2>'+icon('pulse')+titles[sec][k]+'</h2><p class="desc">'+notes[sec][k]+'</p></div>'+
+ '<div class="section"><h3 id="reading"></h3><div id="read"></div></div>'+
+ '<div class="section" id="adjust">'+(!sec?'<h3>调节组分</h3>'+names.map((x,i)=>'<label class="slider">'+x+'<input type="range" min="0" max="1000" data-part="'+i+'"><b id="val'+i+'"></b></label>').join('')+'<div class="presets"><button data-r="0">等比例</button><button data-r="1">50 / 30 / 20</button><button data-r="2">AB 边</button></div>':k===4?'<h3>液相 P 的位置</h3><div class="presets">'+list(['重心','交叉','共轭'],variant,'data-case')+'</div>':'<h3>试一试</h3><p class="desc">'+['拖动时间轴，比较两端点的 A、B 含量。哪个读数始终不变？','把 M 移到 D，上述比例会改变吗？试着把它移回 C 附近。','观察在 C 不断析出时，剩余液体里 A 和 B 的含量之比。','把 P 移向 M。此时 M 的质量分数增大还是减小？'][k]+'</p>')+'</div>';
+ }
+ $('reading').textContent=!sec?'M 点组成 · wt%':['M 点组成 · wt%','M 点组成 · wt%','剩余液体组成 · wt%','混合物 P 的组成 · wt%','反应关系'][k];
+ if(!sec){
+   $('read').innerHTML=amt(d.M)+'<p class="soft" style="margin-top:20px">'+(k?'AD = '+pct(d.M[1])+'，DE = '+pct(d.M[2])+'，EB = '+pct(d.M[0]):'w(A) + w(B) + w(C) = 100%')+'</p>';
+   document.querySelectorAll('[data-part]').forEach((b,i)=>{b.value=d.M[i]*1000;$('val'+i).textContent=pct(d.M[i])});
+ }else{
+ let v=k===2||k===3?d.extra[0][0]:d.M;
+ $('read').innerHTML=(k===4?'':amt(v))+'<div class="soft" style="margin-top:20px">'+['w(C) = 38.0%　保持不变',pos===0?'C 顶点处 A 和 B 均为零，比值无定义。':'w(A) ∶ w(B) = 3 ∶ 2','L → C　已析出 '+pct(.30*pos)+' 的 C<br>液相中 A ∶ B = 29 ∶ 16','m(M) ∶ m(N) = PN ∶ MP'+bar(1-pos,'M','N'),['P → M + N + Q　低共熔','P + Q → M + N　单转熔','P + M + N → Q　双转熔'][variant]][k]+'</div>';
+ }
+}
+function viewport(){
+ $('views').innerHTML=type()&&!k?list([icon('plane')+'平面投影',icon('cube')+'立体图'],+three):sec===0?list(['平行线','双线'],k):'';
+ $('layers').innerHTML=type()?[['grid',three?'等温线':'网格',grid],['route','结晶路线',route],['lever',k&&model.joins.length?'辅助线':'杠杆线',lever]].map(([id,n,v])=>'<button data-layer="'+id+'" aria-pressed="'+v+'" class="'+(v?'on':'')+'"><i>'+(v?icon('check'):'')+'</i>'+n+'</button>').join(''):'';
+ const hint=three?'拖动旋转':free()||!sec?'拖动 M 改变组成':'';
+ $('hint').innerHTML=hint?icon('move')+hint:'';
+ graph.style.cursor=three?'grab':free()||!sec?'crosshair':'default';
+ $('legend').innerHTML=type()?key(ink,'总组成 M')+key(liq,'液相路线',true)+key(sol,'固相路线',true)+key(grey,'降温方向 →'):
+ sec===1&&k===4?key(vio,'液相 P')+key(liq,'晶相三角形 MNQ'):names.map((n,i)=>key(colors[i],'组元 '+n)).join('');
+}
+function refresh(){
+ stage=-1;model=make();
+ nav.forEach((b,i)=>{b.classList.toggle('on',i===sec);b.setAttribute('aria-pressed',i===sec)});
+ $('topic').innerHTML=icon('layers')+titles[sec][k]+icon('down')+(sec?'<small class="count">'+(k+1)+' / '+titles[sec].length+'</small>':'');
+ $('menu').innerHTML=list(titles[sec].map((s,i)=>'<small>6.4.'+(sec+1)+(sec?'.'+(i+1):'')+'</small>'+s),k,'data-topic');
+ $('notes').innerHTML='<details open><summary>'+icon('bulb')+'读图要点 <small>§ 6.4.'+(sec+1)+(sec?'.'+(k+1):'')+'　教材第 '+pages[sec][k]+' 页</small>'+icon('down')+'</summary><div class="copy">'+(type()?notes[sec][k]:!sec?'三个顶点各代表一种纯组元。组成点越靠近顶点，该组元含量越高。沿每条边由 0 读向 100，整幅图统一使用质量分数。':'当前演示采用质量分数。拖动时间轴或点击播放，观察组成点在三角形中的几何位置。')+'</div></details>'+
+ (type()?'<details><summary>'+icon('book')+'相图判读规则与计算'+icon('down')+'</summary><div class="copy"><p><b>先找初晶区和副三角形。</b> 化合物组成点落在自身初晶区内，表示一致熔融。连接能共存的晶相组成点，副三角形三个顶点给出相应的最终晶相组合。过渡点和多晶转变点要单独判断。</p><p><b>再读界线。</b> 两个晶相的组成连线与对应界线相交时，交点通常是这条界线的温度最高点。界线在某点的切线若与晶相组成连线交于线段内部，则为共熔，画单箭头。交于延长线上则为转熔，画双箭头，较远的晶相被回吸。</p><p><b>判断无变量点。</b> 对三个固相组成点不共线的常见情形，降温箭头三进为低共熔，两进一出为单转熔，一进两出为双转熔。定压下 F = 4 − P，P 为相数。四相平衡时 F = 0。</p><p><b>用杠杆规则计算。</b> 以 X 表示固相平均组成点，L 表示液相组成点。两相总量分数分别为 w(液) = XM / XL，w(固) = ML / XL。反应式只表示相的转化关系。图中坐标为教学设定，不能用于实际材料配方。</p></div></details>':'');
+ viewport();render();
+}
+function render(){
+ const n=model?model.steps.length:1,x=pos*n,i=Math.min(n-1,Math.floor(x+1e-9)),u=clamp(x-i);
+ if(model){
+  const a=model.steps[i],o=state(a,u,model.M);
+  if(stage!==i)assemble(i);
+  $('phase').textContent=pos===1?'结晶完成':pos===0?'开始析晶':'P = '+(4-a.f)+'　F = '+a.f;
+  if(heat&&pos===1)$('phase').textContent='开始熔融';if(heat&&pos===0)$('phase').textContent='完全熔融';
+  $('meter').innerHTML=bar(o.r)+(k>=5&&k<=7&&a.note&&a.end===a.r?'<small>固相转变进度　'+Math.round(u*100)+'%</small>':'');draw(model,o,i,u);
+ }else{
+  if(!sec&&playing){const t=pos*3,j=Math.min(2,Math.floor(t)),v=[[.7,.2,.1],[.12,.67,.21],[.2,.14,.66]];readM=mix(v[j],v[(j+1)%3],t-j)}
+  const d=theory();theoryInfo(d);draw(d,{},0,pos);
+ }
+ stage=i;
+ const progress=heat?1-pos:pos;
+ $('seek').value=progress*10000;$('ticks').style.setProperty('--p',progress*100+'%');
+ if($('ticks').childElementCount!==n-1)$('ticks').innerHTML=Array.from({length:n-1},(_,j)=>'<i style="left:'+((j+1)*100/n)+'%"></i>').join('');
+}
+function setPlay(v){playing=v;$('play').innerHTML=icon(v?'pause':'play');$('play').title=v?'暂停':'播放';$('play').setAttribute('aria-label',$('play').title)}
+function pause(){cancelAnimationFrame(frame);setPlay(false)}
+function play(){
+ if(playing)return pause();
+ if(heat?pos<=0:pos>=1)pos=heat?1:0;
+ setPlay(true);let start=performance.now();
+ function tick(t){
+  if(!playing)return;
+  pos=clamp(pos+(heat?-1:1)*speed*(t-start)/(model?model.steps.length*5200:11500));start=t;
+  render();if(heat?pos<=0:pos>=1)pause();else frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+}
+function select(s,j=0,v=0){
+ pause();sec=s;k=j;variant=v;heat=false;three=false;angle=0;pos=type()?0:.4;
+ if(s===2&&!k)M=[.29,.11,.6];closeMenu();refresh();
+}
+function jump(j){pause();const n=model?model.steps.length:1;pos=clamp((j+.45)/n);render()}
+function closeMenu(){$('menu').hidden=true;$('topic').setAttribute('aria-expanded','false')}
+$('topic').onclick=()=>{$('menu').hidden=!$('menu').hidden;$('topic').setAttribute('aria-expanded',!$('menu').hidden)};
+nav.forEach((b,i)=>b.onclick=()=>select(i));
+document.addEventListener('click',e=>{
+ if(!e.target.closest('.chooser'))closeMenu();
+ const el=e.target.closest('button');if(!el)return;const b=el.dataset;
+ if('topic'in b)select(sec,+b.topic);
+ if('v'in b){if(!sec)select(0,+b.v);else{three=!!+b.v;viewport();render()}}
+ if('step'in b)jump(+b.step);
+ if('heat'in b){pause();heat=!!+b.heat;pos=heat?1:0;stage=-1;render()}
+ if('case'in b)select(sec,k,+b.case);
+ if('m'in b){pause();M=[[.29,.11,.60],[.62,.26,.12],[.14,.63,.23],E][b.m];pos=heat?1:0;refresh()}
+ if('r'in b){pause();readM=[norm([1,1,1]),[.5,.3,.2],[.4,.6,0]][b.r];render()}
+ if('layer'in b){if(b.layer==='grid')grid=!grid;if(b.layer==='route')route=!route;if(b.layer==='lever')lever=!lever;viewport();render()}
+});
+$('info').addEventListener('input',e=>{
+ if(!e.target.hasAttribute('data-part'))return;pause();let i=+e.target.dataset.part,x=e.target.value/1000;
+ readM=readM.map((v,j)=>i===j?x:(1-x)*(readM[i]>.999999?.5:v/(1-readM[i])));render();
+});
+$('seek').oninput=e=>{pause();pos=heat?1-e.target.value/10000:e.target.value/10000;if(!sec){setPlay(true);render();pause()}else render()};
+$('speed').onclick=()=>{speed=speed===1?1.5:speed===1.5?2:speed===2?.5:1;$('speed').textContent=speed+'×'};
+$('reset').onclick=()=>{pause();pos=heat?1:0;if(!sec)readM=[.7,.2,.1];angle=0;render()};
+$('play').onclick=play;
+function step(n){if(model)jump(stage+(heat?-1:1)*n);else{pause();pos=clamp(pos+n*.15);$('seek').value=pos*10000;$('seek').dispatchEvent(new Event('input'))}}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('expand').onclick=async()=>{
+ const el=$('lab');if(document.fullscreenElement)return document.exitFullscreen();
+ if(el.classList.contains('full'))return el.classList.remove('full');
+ try{await el.requestFullscreen()}catch{el.classList.add('full')}
+};
+document.addEventListener('fullscreenchange',()=>{
+ $('expand').title=document.fullscreenElement?'退出全屏':'进入全屏';
+ $('expand').setAttribute('aria-label',$('expand').title);
+});
+document.addEventListener('keydown',e=>{
+ if($('dialog').open)return;
+ if(e.key==='Escape'){closeMenu();$('lab').classList.remove('full')}
+ if(e.target.tagName==='INPUT')return;
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();play()}
+});
+let drag=null;
+function move(e){
+ if(!drag)return;
+ if(three){angle=drag.a+(e.clientX-drag.x)*.011;render();return}
+ const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(graph.getScreenCTM().inverse()),c=(438-p.y)/420.888,b=(p.x-62)/486-c*.5;
+ let v=q(b,c);if(drag.fresh&&Math.min(...v)<-.04){drag=null;return}drag.fresh=false;
+ v=norm(v.map(x=>Math.max(0,x)));
+ if(!sec){readM=v;render()}else{
+  M=v.some(x=>x<.01)?norm(v.map(x=>Math.max(.01,x))):v;if(dist(M,E)<.018)M=E;
+  model=make();stage=-1;render()
+ }
+}
+graph.onpointerdown=e=>{if(sec&&!free()&&!three)return;pause();graph.setPointerCapture(e.pointerId);drag={x:e.clientX,a:angle,fresh:true};move(e)};
+graph.onpointermove=move;graph.onlostpointercapture=()=>drag=null;
+pause();refresh();
+function alignFormula(){
+ const lines=document.querySelectorAll('.flow .chem');
+ if(lines.length!==2)return;
+ const stages=[...lines].map(row=>[...row.querySelectorAll('.larr,.paren')]);
+ const n=stages[0].length;
+ for(let i=0;i<n;i++){
+   const [x,y]=stages.map(a=>a[i]);
+   const w=Math.max(x.offsetWidth,y.offsetWidth);
+   x.style.width=y.style.width=w+'px';
+   if(i===n-1)break;
+   const [l,r]=stages.map((a,j)=>a[i+1].getBoundingClientRect().left-lines[j].getBoundingClientRect().left);
+   if(l>r)y.style.width=(w+l-r)+'px';
+   else if(r>l)x.style.width=(w+r-l)+'px';
+ }
+}
+
+
+const quiz=[
+[0,0,'M 点的 A、B 质量分数分别为 42% 和 23%。C 的质量分数是多少？',35,'三个质量分数之和为 100%，所以 w(C) = 100% − 42% − 23% = 35%。'],
+[0,1,'过 M 作 AC、BC 的平行线，分别交 AB 于 D、E。若 AD、DE、EB 的长度比为 2 ∶ 3 ∶ 5，哪一组是 A、B、C 的质量分数？',['20%、30%、50%','50%、20%、30%','30%、50%、20%','50%、30%、20%'],'从 A 端开始，AD 表示 B，DE 表示 C，EB 表示 A。',1],
+[1,0,'在三角形内沿平行于 BC 的直线移动，哪个组元的含量不变？',['B','C','A','三个都不变'],'该直线上的点到 BC 距离相等，因此 A 含量不变。',2],
+[1,1,'沿从 C 出发的同一条射线移动，除 C 点本身外，哪一比值不变？',['A ∶ B','B ∶ C','A ∶ C','C ∶ (A + B)'],'射线与 AB 边的交点固定，故 A 与 B 的含量之比固定。',0],
+[1,2,'冷却过程中只有纯 C 晶体析出，液相组成点怎样移动？',['朝向 C','沿平行 AB 的方向','停留在 M','沿 CM 延长线背离 C'],'液体中 C 不断减少，A 与 B 之比不变，故液相组成点背离 C。',3],
+[2,0,'定压三元系统中，液相与一种晶相平衡。自由度 F 等于多少？',['0','2','1','3'],'P = 2，定压相律给出 F = 3 + 1 − 2 = 2。',1],
+[2,0,'单低共熔点相图中，液相到达 E，三种晶相与液相同时平衡。此时发生什么？',['只析出 A','液相成分连续变化','恒温析出 A、B、C','自由度增至 2'],'此时 P = 4，F = 0。液体的组成和温度都固定，液相量减少。',2],
+[2,1,'二元化合物 S 的组成点在它自己的初晶区内，说明 S 具有哪种熔融性质？',['一致熔融','不一致熔融','必定分层','无法由此判断'],'一致熔融化合物能形成与自身组成相同的熔体，组成点位于自身初晶区。',0],
+[2,2,'在只有一个一致熔融三元化合物 S 的示例中，连接 AS、BS、CS 后，原图划分为几个副三角形？',['1 个','2 个','4 个','3 个'],'分别为 ABS、BCS 和 CAS。',3],
+[2,7,'多晶转变 Aα → Aβ 发生时，A 的哪一项保持不变？',['晶体结构','化学组成','晶型名称','高低温稳定范围'],'多晶转变改变晶体结构，同一组元的化学组成不变。',1],
+[2,8,'三元连续固溶体系统充分平衡后，全部凝固时有几种固相？',['1 种','2 种','3 种','4 种'],'三组元在固态下完全互溶，最终为一种均匀固溶体。',0],
+[2,10,'液相分层区内，同一条结线的两个端点代表什么？',['两种纯组元','两种晶型','相互平衡的两种液相组成','两个不同温度'],'同温下 L₁、L₂ 是两种平衡液相，总液相组成在结线上。',2],
+[1,3,'将 A 含量分别为 20% 和 80% 的两种原料 M、N 混合。混合物含 A 35%，原料 M 占总质量的百分之几？',75,'以 M 的质量分数为 x，20x + 80(1 − x) = 35，解得 x = 0.75。也可用对侧线段比 (80 − 35) / (80 − 20)。'],
+[1,2,'100 g 熔体中有 A 24 g、B 36 g、C 40 g。若仅析出 20 g 纯 C，剩余液相中 B 的质量分数是多少？',45,'液相剩余 80 g，其中 B 仍为 36 g。36 ÷ 80 = 45%，注意分母是剩余液体的质量。'],
+[2,0,'在 C 初晶区中，液相刚到 D。若 CM = 24 mm、MD = 16 mm，且 C、M、D 依次共线，已析出晶体占总质量的百分之几？',40,'CD = 40 mm。以 M 为支点，固相质量分数为 MD / CD = 16 / 40 = 40%。'],
+[2,0,'当液相刚到 E 时，固相平均组成点为 F，F、M、E 依次共线。已知 FM ∶ ME = 2 ∶ 3，固相中 C 占 70%。已析出的 C 占整个系统的百分之几？',42,'先算固相总量 ME / FE = 3 / 5，再乘固相内的 C 含量。60% × 70% = 42%。'],
+[2,3,'配料在 P 点发生 L + B → S + C。反应中 B 先耗尽，液相仍有剩余，下一阶段应如何变化？',['在 P 结束析晶','沿 PE 析出 S 和 C，F = 1','返回 B 初晶区，F = 0','保持四相平衡直到液相耗尽'],'B 耗尽后只余 L、S、C 三相，F = 1。液相继续向 E 移动。',1,1],
+[2,4,'R 周围的三条界线有一条指向 R、两条离开 R。A、B、S 三个晶相组成点不共线，且 S 位于 △RAB 内。冷却时哪一式正确？',['L → A + B + S','L + S → A + B','A + B → S，L 只在场','L + A + B → S'],'一进两出对应双转熔。S 可由 R 组成的液体和 A、B 合成，因此要同时回吸 A 和 B。',3],
+[2,5,'某四相点周围的 A、B、S 三个晶相组成点共线。冷却时 A 与 B 形成 S，液相量不变。哪项判断正确？',['属于过渡点，F = 0，之后仍可继续析晶','属于低共熔点，液相立即消失','属于单转熔点，F = 1','属于双转熔点，液相也被消耗'],'共线使三个组成点无法构成副三角形。此处为固相反应，L 在场，四相平衡时 F = 0。',0],
+[2,9,'某配料含 A 24%、B 36%、C 40%。完全凝固后只有纯 C 和 AB 连续固溶体，C 不进入固溶体。固溶体中 B 占百分之几？',60,'AB 固溶体占系统总量的 60%，全部 B 都进入它。固溶体内 w(B) = 36 / (24 + 36) = 60%。']
+];
+let qi=0,answers={};
+const storageKey='ternary-643-v1';
+try{
+ const data=JSON.parse(localStorage.getItem(storageKey)||'{}');
+ for(let j=0;j<quiz.length;j++)if(Number.isFinite(data[j]))answers[j]=data[j];
+}catch{}
+const correct=j=>typeof quiz[j][3]==='number'?Math.abs(quiz[j][3]-answers[j])<.01:quiz[j][5]===answers[j],done=j=>j in answers,allQ=quiz.map((_,i)=>i);
+function saveQuiz(){try{localStorage.setItem(storageKey,JSON.stringify(answers))}catch{}$('badge').textContent=20-Object.keys(answers).length||'✓'}
+function openQ(summary=false){
+ const wrong=allQ.filter(j=>done(j)&&!correct(j)),todo=allQ.filter(j=>!done(j)),score=(20-wrong.length-todo.length)*5;
+ const head='<div class="line"><small>基础题 12 道 · 60%　中档题 8 道 · 40%</small><button class="link" id="paper">打印习题</button></div><div class="qnums">'+allQ.map(j=>'<button data-q="'+j+'" class="'+(!summary&&j===qi?'active ':'')+(done(j)?correct(j)?'good':'bad':'')+'">'+(j+1)+'</button>').join('')+'</div>';
+ if(summary){
+  show('练习报告',head+'<p class="soft"><b>总分 '+score+' / 100</b>　已答 '+(20-todo.length)+' 题，答错 '+wrong.length+' 题。每题 5 分。<br>基础题答对 '+allQ.filter(j=>j<12&&correct(j)).length+' / 12　中档题答对 '+allQ.filter(j=>j>=12&&correct(j)).length+' / 8</p>'+
+  (wrong.length?'<h3>回看错题</h3>'+wrong.map(j=>'<button class="opt" data-q="'+j+'">'+(j+1)+'　'+quiz[j][2]+'</button>').join(''):'')+
+  '<div class="actions"><button id="again">重新练习</button>'+(wrong.length?'<button class="link" id="wrong">重做错题</button>':'')+(todo.length?'<button class="primary" data-q="'+todo[0]+'">继续答题</button>':'')+'</div>');
+  $('again').onclick=()=>{if(confirm('清空本页的 20 道答题记录并重新开始？')){qi=0;answers={};saveQuiz();openQ()}};
+  if(wrong.length)$('wrong').onclick=()=>{qi=wrong[0];wrong.forEach(j=>delete answers[j]);saveQuiz();openQ()};
+ }else{
+  const [s,j,title,opts,why,ans,v]=quiz[qi],num=typeof opts==='number',isDone=done(qi),ok=correct(qi),letter=j=>'ABCD'[j];
+  show('随堂练习',head+'<small>第 '+(qi+1)+' / 20 题　'+(qi<12?'基础题':'中档题')+' · '+(num?'计算题':'单选题')+'　§ 6.4.'+(s+1)+(s?'.'+(j+1):'')+'</small><h3>'+title+'</h3>'+
+  (num?'<form id="calc" class="row" style="gap:10px;margin:16px 0"><input aria-label="百分数" required type="number" step="any" min="0" max="100" placeholder="输入数值" '+(isDone?'disabled value="'+answers[qi]+'"':'')+'> % '+(isDone?'':'<button class="primary">提交</button>')+'</form>':
+  opts.map((o,i)=>'<button class="opt '+(isDone?i===ans?'good':i===answers[qi]?'bad':'':'')+'" data-opt="'+i+'" '+(isDone?'disabled':'')+'><b>'+letter(i)+'</b>'+o+'</button>').join(''))+
+  (isDone?'<div class="soft"><b>'+(ok?'回答正确':'正确答案为 '+(num?opts+'%':letter(ans)))+'</b>　'+why+'<br><button class="link" id="review">回看演示 · '+titles[s][j]+icon('arrow')+'</button></div>':'')+
+  '<div class="actions"><button data-q="'+(qi-1)+'" '+(qi?'':'disabled')+'>上一题</button><button id="result">查看报告</button><button class="primary" '+(qi===19||!todo.length?'id="end"':'data-q="'+(qi+1)+'"')+'>'+(qi===19||!todo.length?'查看成绩':'下一题')+'</button></div>');
+  const answer=x=>{if(!done(qi)){answers[qi]=x;saveQuiz();openQ()}};
+  if(num)$('calc').onsubmit=e=>{e.preventDefault();answer(e.target.querySelector('input').valueAsNumber)};
+  else document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>answer(+b.dataset.opt));
+  if(isDone)$('review').onclick=()=>{$('dialog').close();select(s,j,v||0);if(qi===16||qi===17||qi===18)jump(2);$('lab').scrollIntoView({block:'nearest'})};
+  $('result').onclick=()=>openQ(true);if($('end'))$('end').onclick=()=>openQ(true);
+ }
+ $('paper').onclick=printQuiz;document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{qi=+b.dataset.q;openQ()})
+}
+$('practice').onclick=()=>openQ();
+saveQuiz();
+function printQuiz(){
+ $('printout').innerHTML='<h1>三元系统相图 · 随堂练习</h1><p>姓名 __________　班级 __________　得分 __________</p><p>共 20 题，每题 5 分。选择题为单选，计算题请写出主要步骤，组成按质量计。</p>'+quiz.map(([s,j,title,opts],i)=>(i===0?'<h2>一、基础题（60 分）</h2>':i===12?'<h2>二、中档题（40 分）</h2>':'')+'<section><b>'+(i+1)+'. '+title+'</b>'+(Array.isArray(opts)?'<div>'+opts.map((o,j)=>'<span>'+'ABCD'[j]+'. '+o+'</span>').join('')+'</div>':'<p>答　__________________________________________</p>')+'</section>').join('');
+ window.print();
+}
+
+</script>
+</body></html>
+
