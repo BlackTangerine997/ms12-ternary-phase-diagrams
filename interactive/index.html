@@ -542,7 +542,7 @@ function formula(arr,hot=-1){
 function show(title,body){pause();$('modalTitle').textContent=title;$('body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
 $('close').onclick=()=>$('dialog').close();
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')&&e.target.getBoundingClientRect().top>e.clientY)$('dialog').close()});
-$('help').onclick=()=>show('使用说明','<h3>选小节和图例</h3><p>用页首三个小节切换内容，点击图左上角的标题可展开全部示例。默认进入 6.4.3 的单低共熔点示例。</p><h3>做一次冷却实验</h3><p>在平面投影图内拖动 M，或点选预设配料。按播放键或空格播放，拖动进度条逐段观察。前后切换键跳到相邻阶段，倍速键可调整速度。立体图可左右拖动旋转。</p><h3>读懂两行反应式</h3><p>上行跟踪液相，下行跟踪固相平均组成。F 表示定压自由度，图中斜体字母所在的点用作路径标记。切换加热时先读固相。阶段内按质量守恒插值，时间轴表示反应进度，不代表实验时间。图为教学示意，所有含量均按质量计。</p><h3>随堂练习</h3><p>20 道题，每题 5 分。答案只保存在当前浏览器，可按错题回看演示或重新作答。</p>');
+$('help').onclick=()=>show('使用说明','<h3>选小节和图例</h3><p>用页首三个小节切换内容，点击图左上角的标题可展开全部示例。默认进入 6.4.3 的单低共熔点示例。</p><h3>做一次冷却实验</h3><p>在平面投影图内拖动 M，或点选预设配料。按播放键或空格播放，拖动进度条逐段观察。前后切换键跳到相邻阶段，倍速键可调整速度。立体图可左右拖动旋转。</p><h3>读懂两行反应式</h3><p>上行跟踪液相，下行跟踪固相平均组成。F 表示定压自由度，图中斜体字母所在的点用作路径标记。切换加热时先读固相。阶段内按质量守恒插值，时间轴表示反应进度，不代表实验时间。图为教学示意，所有含量均按质量计。</p><h3>随堂练习</h3><p>20 道题，每题 5 分。刷新或重新打开网页会清空记录，并打乱题目与选项。关闭练习窗口后仍可继续本轮答题。</p>');
 function flow(){show(heat?'加热熔融路线':'冷却析晶路线','<div class="flow">'+formula(model.steps,stage)+'</div><p class="soft">蓝色底纹标记当前阶段。箭头上方为反应或晶相组合，F 为定压自由度。括号表示在指定组成点发生的变化。长式可横向滑动。</p>'+model.steps.map((a,i)=>heat?model.steps.length-1-i:i).map((i,j)=>'<button class="link" data-goto="'+i+'">'+(j+1)+'　'+stageName(i)+'</button>').join(''));alignFormula();$('body').querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{$('dialog').close();jump(+b.dataset.goto)})}
 function stageName(i){return heat?['共熔起始','沿界线熔融','完全熔融'][model.steps[i].f]:model.steps[i].title}
 function detail(i){
@@ -705,7 +705,7 @@ function alignFormula(){
 }
 
 
-const quiz=[
+const bank=[
 [0,0,'M 点的 A、B 质量分数分别为 42% 和 23%。C 的质量分数是多少？',35,'三个质量分数之和为 100%，所以 w(C) = 100% − 42% − 23% = 35%。'],
 [0,1,'过 M 作 AC、BC 的平行线，分别交 AB 于 D、E。若 AD、DE、EB 的长度比为 2 ∶ 3 ∶ 5，哪一组是 A、B、C 的质量分数？',['20%、30%、50%','50%、20%、30%','30%、50%、20%','50%、30%、20%'],'从 A 端开始，AD 表示 B，DE 表示 C，EB 表示 A。',1],
 [1,0,'在三角形内沿平行于 BC 的直线移动，哪个组元的含量不变？',['B','C','A','三个都不变'],'该直线上的点到 BC 距离相等，因此 A 含量不变。',2],
@@ -728,25 +728,43 @@ const quiz=[
 [2,9,'某配料含 A 24%、B 36%、C 40%。完全凝固后只有纯 C 和 AB 连续固溶体，C 不进入固溶体。固溶体中 B 占百分之几？',60,'AB 固溶体占系统总量的 60%，全部 B 都进入它。固溶体内 w(B) = 36 / (24 + 36) = 60%。']
 ];
 let qi=0,answers={};
-const storageKey='ternary-643-v1';
-try{
- const data=JSON.parse(localStorage.getItem(storageKey)||'{}');
- for(let j=0;j<quiz.length;j++)if(Number.isFinite(data[j]))answers[j]=data[j];
-}catch{}
+function shuffle(items){
+ for(let i=items.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [items[i],items[j]]=[items[j],items[i]];
+ }
+ return items;
+}
+function newQuiz(){
+ return shuffle(bank.map((source,id)=>{
+  const item=source.slice();
+  item.id=id;
+  if(Array.isArray(source[3])){
+   const order=shuffle(source[3].map((_,i)=>i));
+   item[3]=order.map(i=>source[3][i]);
+   item[5]=order.indexOf(source[5]);
+  }
+  return item;
+ }));
+}
+let quiz=newQuiz();
+window.addEventListener('pageshow',event=>{
+ if(event.persisted){qi=0;answers={};quiz=newQuiz();saveQuiz();$('dialog').close()}
+});
 const correct=j=>typeof quiz[j][3]==='number'?Math.abs(quiz[j][3]-answers[j])<.01:quiz[j][5]===answers[j],done=j=>j in answers,allQ=quiz.map((_,i)=>i);
-function saveQuiz(){try{localStorage.setItem(storageKey,JSON.stringify(answers))}catch{}$('badge').textContent=20-Object.keys(answers).length||'✓'}
+function saveQuiz(){$('badge').textContent=20-Object.keys(answers).length||'✓'}
 function openQ(summary=false){
  const wrong=allQ.filter(j=>done(j)&&!correct(j)),todo=allQ.filter(j=>!done(j)),score=(20-wrong.length-todo.length)*5;
- const head='<div class="line"><small>基础题 12 道 · 60%　中档题 8 道 · 40%</small><button class="link" id="paper">打印习题</button></div><div class="qnums">'+allQ.map(j=>'<button data-q="'+j+'" class="'+(!summary&&j===qi?'active ':'')+(done(j)?correct(j)?'good':'bad':'')+'">'+(j+1)+'</button>').join('')+'</div>';
+ const head='<div class="line"><small>基础题 12 道 · 60%　中档题 8 道 · 40%</small><button class="link" id="paper">打印固定版</button></div><div class="qnums">'+allQ.map(j=>'<button data-q="'+j+'" class="'+(!summary&&j===qi?'active ':'')+(done(j)?correct(j)?'good':'bad':'')+'">'+(j+1)+'</button>').join('')+'</div>';
  if(summary){
-  show('练习报告',head+'<p class="soft"><b>总分 '+score+' / 100</b>　已答 '+(20-todo.length)+' 题，答错 '+wrong.length+' 题。每题 5 分。<br>基础题答对 '+allQ.filter(j=>j<12&&correct(j)).length+' / 12　中档题答对 '+allQ.filter(j=>j>=12&&correct(j)).length+' / 8</p>'+
+  show('练习报告',head+'<p class="soft"><b>总分 '+score+' / 100</b>　已答 '+(20-todo.length)+' 题，答错 '+wrong.length+' 题。每题 5 分。<br>基础题答对 '+allQ.filter(j=>quiz[j].id<12&&correct(j)).length+' / 12　中档题答对 '+allQ.filter(j=>quiz[j].id>=12&&correct(j)).length+' / 8</p>'+
   (wrong.length?'<h3>回看错题</h3>'+wrong.map(j=>'<button class="opt" data-q="'+j+'">'+(j+1)+'　'+quiz[j][2]+'</button>').join(''):'')+
   '<div class="actions"><button id="again">重新练习</button>'+(wrong.length?'<button class="link" id="wrong">重做错题</button>':'')+(todo.length?'<button class="primary" data-q="'+todo[0]+'">继续答题</button>':'')+'</div>');
-  $('again').onclick=()=>{if(confirm('清空本页的 20 道答题记录并重新开始？')){qi=0;answers={};saveQuiz();openQ()}};
+  $('again').onclick=()=>{if(confirm('清空本轮记录并重新打乱题目与选项？')){qi=0;answers={};quiz=newQuiz();saveQuiz();openQ()}};
   if(wrong.length)$('wrong').onclick=()=>{qi=wrong[0];wrong.forEach(j=>delete answers[j]);saveQuiz();openQ()};
  }else{
   const [s,j,title,opts,why,ans,v]=quiz[qi],num=typeof opts==='number',isDone=done(qi),ok=correct(qi),letter=j=>'ABCD'[j];
-  show('随堂练习',head+'<small>第 '+(qi+1)+' / 20 题　'+(qi<12?'基础题':'中档题')+' · '+(num?'计算题':'单选题')+'　§ 6.4.'+(s+1)+(s?'.'+(j+1):'')+'</small><h3>'+title+'</h3>'+
+  show('随堂练习',head+'<small>第 '+(qi+1)+' / 20 题　'+(quiz[qi].id<12?'基础题':'中档题')+' · '+(num?'计算题':'单选题')+'　§ 6.4.'+(s+1)+(s?'.'+(j+1):'')+'</small><h3>'+title+'</h3>'+
   (num?'<form id="calc" class="row" style="gap:10px;margin:16px 0"><input aria-label="百分数" required type="number" step="any" min="0" max="100" placeholder="输入数值" '+(isDone?'disabled value="'+answers[qi]+'"':'')+'> % '+(isDone?'':'<button class="primary">提交</button>')+'</form>':
   opts.map((o,i)=>'<button class="opt '+(isDone?i===ans?'good':i===answers[qi]?'bad':'':'')+'" data-opt="'+i+'" '+(isDone?'disabled':'')+'><b>'+letter(i)+'</b>'+o+'</button>').join(''))+
   (isDone?'<div class="soft"><b>'+(ok?'回答正确':'正确答案为 '+(num?opts+'%':letter(ans)))+'</b>　'+why+'<br><button class="link" id="review">回看演示 · '+titles[s][j]+icon('arrow')+'</button></div>':'')+
@@ -754,7 +772,7 @@ function openQ(summary=false){
   const answer=x=>{if(!done(qi)){answers[qi]=x;saveQuiz();openQ()}};
   if(num)$('calc').onsubmit=e=>{e.preventDefault();answer(e.target.querySelector('input').valueAsNumber)};
   else document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>answer(+b.dataset.opt));
-  if(isDone)$('review').onclick=()=>{$('dialog').close();select(s,j,v||0);if(qi===16||qi===17||qi===18)jump(2);$('lab').scrollIntoView({block:'nearest'})};
+  if(isDone)$('review').onclick=()=>{$('dialog').close();select(s,j,v||0);if([16,17,18].includes(quiz[qi].id))jump(2);$('lab').scrollIntoView({block:'nearest'})};
   $('result').onclick=()=>openQ(true);if($('end'))$('end').onclick=()=>openQ(true);
  }
  $('paper').onclick=printQuiz;document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{qi=+b.dataset.q;openQ()})
@@ -762,7 +780,7 @@ function openQ(summary=false){
 $('practice').onclick=()=>openQ();
 saveQuiz();
 function printQuiz(){
- $('printout').innerHTML='<h1>三元系统相图 · 随堂练习</h1><p>姓名 __________　班级 __________　得分 __________</p><p>共 20 题，每题 5 分。选择题为单选，计算题请写出主要步骤，组成按质量计。</p>'+quiz.map(([s,j,title,opts],i)=>(i===0?'<h2>一、基础题（60 分）</h2>':i===12?'<h2>二、中档题（40 分）</h2>':'')+'<section><b>'+(i+1)+'. '+title+'</b>'+(Array.isArray(opts)?'<div>'+opts.map((o,j)=>'<span>'+'ABCD'[j]+'. '+o+'</span>').join('')+'</div>':'<p>答　__________________________________________</p>')+'</section>').join('');
+ $('printout').innerHTML='<h1>三元系统相图 · 随堂练习</h1><p>姓名 __________　班级 __________　得分 __________</p><p>共 20 题，每题 5 分。选择题为单选，计算题请写出主要步骤，组成按质量计。</p>'+bank.map(([s,j,title,opts],i)=>(i===0?'<h2>一、基础题（60 分）</h2>':i===12?'<h2>二、中档题（40 分）</h2>':'')+'<section><b>'+(i+1)+'. '+title+'</b>'+(Array.isArray(opts)?'<div>'+opts.map((o,j)=>'<span>'+'ABCD'[j]+'. '+o+'</span>').join('')+'</div>':'<p>答　__________________________________________</p>')+'</section>').join('');
  window.print();
 }
 
