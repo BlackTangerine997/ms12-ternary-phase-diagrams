@@ -542,7 +542,7 @@ function formula(arr,hot=-1){
 function show(title,body){pause();$('modalTitle').textContent=title;$('body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
 $('close').onclick=()=>$('dialog').close();
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')&&e.target.getBoundingClientRect().top>e.clientY)$('dialog').close()});
-$('help').onclick=()=>show('使用说明','<h3>选小节和图例</h3><p>用页首三个小节切换内容，点击图左上角的标题可展开全部示例。默认进入 6.4.3 的单低共熔点示例。</p><h3>做一次冷却实验</h3><p>在平面投影图内拖动 M，或点选预设配料。按播放键或空格播放，拖动进度条逐段观察。前后切换键跳到相邻阶段，倍速键可调整速度。立体图可左右拖动旋转。</p><h3>读懂两行反应式</h3><p>上行跟踪液相，下行跟踪固相平均组成。F 表示定压自由度，图中斜体字母所在的点用作路径标记。切换加热时先读固相。阶段内按质量守恒插值，时间轴表示反应进度，不代表实验时间。图为教学示意，所有含量均按质量计。</p><h3>随堂练习</h3><p>20 道题，每题 5 分。刷新或重新打开网页会清空记录，重新生成题目，并打乱题序和选项。关闭练习窗口后仍可继续本轮答题。</p>');
+$('help').onclick=()=>show('使用说明','<h3>选小节和图例</h3><p>用页首三个小节切换内容，点击图左上角的标题可展开全部示例。默认进入 6.4.3 的单低共熔点示例。</p><h3>做一次冷却实验</h3><p>在平面投影图内拖动 M，或点选预设配料。按播放键或空格播放，拖动进度条逐段观察。前后切换键跳到相邻阶段，倍速键可调整速度。立体图可左右拖动旋转。</p><h3>读懂两行反应式</h3><p>上行跟踪液相，下行跟踪固相平均组成。F 表示定压自由度，图中斜体字母所在的点用作路径标记。切换加热时先读固相。阶段内按质量守恒插值，时间轴表示反应进度，不代表实验时间。图为教学示意，所有含量均按质量计。</p><h3>随堂练习</h3><p>20 道题，每题 5 分。刷新或重新打开网页会保留错题，重新生成题目，并打乱题序和选项。关闭练习窗口后仍可继续本轮答题。</p>');
 function flow(){show(heat?'加热熔融路线':'冷却析晶路线','<div class="flow">'+formula(model.steps,stage)+'</div><p class="soft">蓝色底纹标记当前阶段。箭头上方为反应或晶相组合，F 为定压自由度。括号表示在指定组成点发生的变化。长式可横向滑动。</p>'+model.steps.map((a,i)=>heat?model.steps.length-1-i:i).map((i,j)=>'<button class="link" data-goto="'+i+'">'+(j+1)+'　'+stageName(i)+'</button>').join(''));alignFormula();$('body').querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{$('dialog').close();jump(+b.dataset.goto)})}
 function stageName(i){return heat?['共熔起始','沿界线熔融','完全熔融'][model.steps[i].f]:model.steps[i].title}
 function detail(i){
@@ -770,7 +770,77 @@ function generate(source,id){
  return item;
 }
 
+function courseProgress(){
+ const key='course-review-v5:'+location.pathname.replace(/index\.html$/,'');
+ let state={miss:[],past:[],passed:[]},available=true;
+ function read(){try{const stored=localStorage.getItem(key);if(stored)state=JSON.parse(stored)}catch{available=false}}
+ function write(){try{localStorage.setItem(key,JSON.stringify(state))}catch{available=false}}
+ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+ function record(item,ok){
+  read(); state.miss=state.miss.filter(t=>t.q!==item.q);
+  state.passed=state.passed.filter(t=>t!==item.q);
+  if(ok)state.passed=[item.q,...state.passed].slice(0,1000);
+  else state.miss.push(item);
+  write()
+ }
+ function draw(pool,factor=1){
+  read();
+  const paper=[],pending=new Set(state.miss.map(t=>t.q)),passed=new Set(state.passed);
+  const unique=Array.from(new Map(pool.map(x=>[x.q,x])).values());
+  for(const [level,limit] of [['基础',6*factor],['中档',4*factor]]){
+   const due=state.miss.filter(t=>t.level===level).slice(0,limit-1);
+   paper.push(...due.map(x=>({...x,review:true})));
+   const seen=new Set(due.map(x=>x.family||x.q));
+   const candidates=shuffle(unique.filter(t=>t.level===level&&!pending.has(t.q)));
+   const conceptual=t=>t.data?typeof t.family==='number'&&!/\d+%|\d+ g/.test(t.q):!t.fig;
+   let target=(level==='基础'?3:1)*factor-due.filter(conceptual).length;
+   const rank=t=>{let age=state.past.indexOf(t.q);return (conceptual(t)===(target>0)?0:30)+(age<0?0:500-age*1.5)+(passed.has(t.q)?1000:0)+(seen.has(t.family||t.q)?80:0)};
+   for(let j=due.length;j<limit;j++){
+    candidates.sort((a,b)=>rank(a)-rank(b));
+    const x=candidates.shift();if(!x)break;
+    if(conceptual(x))target--;paper.push(x);seen.add(x.family||x.q)
+   }
+  }
+  const r=paper.filter(x=>x.review),fresh=paper.filter(x=>!x.review);
+  state.miss=state.miss.filter(t=>!r.some(x=>x.q===t.q)).concat(r);
+  state.past=[...new Set([...paper.map(t=>t.q),...state.past])].slice(0,300);write();
+  return [...shuffle(r),...shuffle(fresh)]
+ }
+ return {record,draw,status:()=> '待复习 '+state.miss.length+' 题 · '+(available?'本机保存，答对移出':'当前浏览器无法保存记录')};
+}
+const progressBook=courseProgress();
 function newQuiz(){
+ const pool=[];
+ for(let i=0;i<18;i++){
+  for(const data of originalRound())pool.push({data,id:data.id,q:data[2],family:data.id,level:data.id<12?'基础':'中档'});
+  const n=10+Math.floor(Math.random()*70),m=1+Math.floor(Math.random()*(95-n));
+  const put=(id,q,ans,why,diagram)=>pool.push({q,id,level:id<12?'基础':'中档',diagram,family:q.split('。')[0],data:[bank[id][0],bank[id][1],q,ans,why]});
+  const letters=shuffle(['A','B','C']);
+  put(2,'等含量判断。沿平行于 '+letters[0]+letters[1]+' 的直线移动，起点 '+letters[2]+' 占 '+n+'%，终点该组元占百分之几？',n,'与对边平行的直线上，对应顶点组元的含量恒定。');
+  put(3,'等比例计算。熔体中 A 与 B 的质量比为 '+n+' ∶ '+(100-n)+'。沿 C 到该点的射线延伸至 AB 边，此处 A 占百分之几？',n,'到达 AB 边时 C 为零，A 和 B 原来的质量比不变。');
+  put(13,'析晶质量守恒。初始熔体 100 g，含 '+n+' g 的 C，只析出 '+m+' g 纯 A 后，液相中 C 的质量分数是多少？结果保留两位小数。',+(100*n/(100-m)).toFixed(2),'C 的质量不变，剩余液体为 '+(100-m)+' g。计算 '+n+' ÷ '+(100-m)+' × 100%。');
+  put(0,'读图求组成。图中 M 点 A 占 '+n+'%，B 占 '+m+'%，C 占百分之几？',100-m-n,'用 100 减去 '+n+' 和 '+m+'，得到 '+(100-m-n)+'%。',[n,m]);
+  put(12,'按图用杠杆规则。MN 长 100 mm，MP 长 '+n+' mm，求原料 N 占总质量的百分之几。',n,'N 的质量分数为 MP / MN。',[n]);
+  put(15,'两次应用杠杆规则。液体占 '+n+'%，固相中有 '+m+'% 为 C，析出的 C 占全系统的百分之几？',+((100-n)*m/100).toFixed(2),'总固相百分数乘以 C 在其中的比例。');
+  put(5,'定压相律。某三元熔体冷却到共熔界线，剩余液相占 '+n+'%，另有两种晶相。此时自由度是多少？',1,'相数为 3，F = 4 − 3 = 1。');
+ }
+ return progressBook.draw(pool,2).map(row=>{
+  const item=row.data.slice();item.id=row.id;item.row=row;
+  if(Array.isArray(item[3])){let ix=shuffle(item[3].map((_,i)=>i));item[3]=ix.map(i=>row.data[3][i]);item[5]=ix.indexOf(row.data[5])}
+  return item
+ })
+}
+function miniDiagram(row){
+ const a=row.diagram;
+ const wrap=s=>'<svg viewBox="0 0 340 168" style="display:block;width:100%;max-width:350px;margin:auto" fill="#24426a" font-size="13">'+s+'</svg>';
+ if(a&&a.length===1)return wrap('<path d="M30 86H310" stroke="#3478c1" stroke-width="3"/>'+[30,30+2.8*a[0],310].map((x,i)=>'<circle cx="'+x+'" cy="86" r="6"/><text x="'+x+'" y="'+(i===1?67:111)+'" text-anchor="middle">'+'MPN'[i]+'</text>').join(''));
+ if(a){const [A,B]=a,x=170+(B-A)*.78,y=14+(A+B)*1.35;
+ return wrap('<path d="M92 149L170 14L248 149Z" fill="#e9f4ff" stroke="#315f97"/><path d="M'+(92+1.56*B)+' 149L'+x+' '+y+'L'+(248-1.56*A)+' 149" stroke="#169084" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="4"/><text x="'+(x+6)+'" y="'+(y-3)+'">M</text><text x="76" y="155">A</text><text x="252" y="155">B</text><text x="166" y="12">C</text>')}
+ if(row.data[0]!==2)return '';
+ const j=row.data[1],d=j?example(j,row.data[6]||0):basic([.29,.11,.60]),pt=p=>[170+(p[1]-p[0])*78,149-p[2]*135];
+ return wrap(d.fields.map(([n,v])=>'<polygon points="'+v.map(pt).join(' ')+'" fill="'+({A:'#a7e6db',B:'#ffdaab',C:'#b6d0ff'}[n]||'#dec7ff')+'" stroke="#385677"/>').join('')+'<text x="76" y="155">A</text><text x="252" y="155">B</text><text x="166" y="12">C</text>'+Object.entries(d.labels).filter(([n])=>['S','P','E','R','E₁','E₂','E₃'].includes(n)).map(([n,v])=>'<circle cx="'+pt(v)[0]+'" cy="'+pt(v)[1]+'" r="3"/><text x="'+(pt(v)[0]+4)+'" y="'+(pt(v)[1]-3)+'">'+n+'</text>').join('')+'<text x="260" y="45">示意图</text>')
+}
+function originalRound(){
  return shuffle(bank.map((source,id)=>{
   source=generate(source,id);const item=source.slice();
   item.id=id;
@@ -795,16 +865,16 @@ function openQ(summary=false){
   show('练习报告',head+'<p class="soft"><b>总分 '+score+' / 100</b>　已答 '+(20-todo.length)+' 题，答错 '+wrong.length+' 题。每题 5 分。<br>基础题答对 '+allQ.filter(j=>quiz[j].id<12&&correct(j)).length+' / 12　中档题答对 '+allQ.filter(j=>quiz[j].id>=12&&correct(j)).length+' / 8</p>'+
   (wrong.length?'<h3>回看错题</h3>'+wrong.map(j=>'<button class="opt" data-q="'+j+'">'+(j+1)+'　'+quiz[j][2]+'</button>').join(''):'')+
   '<div class="actions"><button id="again">重新练习</button>'+(wrong.length?'<button class="link" id="wrong">重做错题</button>':'')+(todo.length?'<button class="primary" data-q="'+todo[0]+'">继续答题</button>':'')+'</div>');
-  $('again').onclick=()=>{if(confirm('清空本轮记录并重新出题？')){qi=0;answers={};quiz=newQuiz();saveQuiz();openQ()}};
+  $('again').onclick=()=>{if(confirm('复习错题并补充新题？')){qi=0;answers={};quiz=newQuiz();saveQuiz();openQ()}};
   if(wrong.length)$('wrong').onclick=()=>{qi=wrong[0];wrong.forEach(j=>delete answers[j]);saveQuiz();openQ()};
  }else{
   const [s,j,title,opts,why,ans,v]=quiz[qi],num=typeof opts==='number',isDone=done(qi),ok=correct(qi),letter=j=>'ABCD'[j];
-  show('随堂练习',head+'<small>第 '+(qi+1)+' / 20 题　'+(quiz[qi].id<12?'基础题':'中档题')+' · '+(num?'计算题':'单选题')+'　§ 6.4.'+(s+1)+(s?'.'+(j+1):'')+'</small><h3>'+title+'</h3>'+
+  show('随堂练习',head+'<small>'+progressBook.status()+'<br>'+(quiz[qi].row.review?'错题复习 · ':'')+'第 '+(qi+1)+' / 20 题　'+(quiz[qi].id<12?'基础题':'中档题')+' · '+(num?'计算题':'单选题')+'　§ 6.4.'+(s+1)+(s?'.'+(j+1):'')+'</small><h3>'+title+'</h3>'+miniDiagram(quiz[qi].row)+
   (num?'<form id="calc" class="row" style="gap:10px;margin:16px 0"><input aria-label="百分数" required type="number" step="any" min="0" max="100" placeholder="输入数值" '+(isDone?'disabled value="'+answers[qi]+'"':'')+'> % '+(isDone?'':'<button class="primary">提交</button>')+'</form>':
   opts.map((o,i)=>'<button class="opt '+(isDone?i===ans?'good':i===answers[qi]?'bad':'':'')+'" data-opt="'+i+'" '+(isDone?'disabled':'')+'><b>'+letter(i)+'</b>'+o+'</button>').join(''))+
   (isDone?'<div class="soft"><b>'+(ok?'回答正确':'正确答案为 '+(num?opts+'%':letter(ans)))+'</b>　'+why+'<br><button class="link" id="review">回看演示 · '+titles[s][j]+icon('arrow')+'</button></div>':'')+
   '<div class="actions"><button data-q="'+(qi-1)+'" '+(qi?'':'disabled')+'>上一题</button><button id="result">查看报告</button><button class="primary" '+(qi===19||!todo.length?'id="end"':'data-q="'+(qi+1)+'"')+'>'+(qi===19||!todo.length?'查看成绩':'下一题')+'</button></div>');
-  const answer=x=>{if(!done(qi)){answers[qi]=x;saveQuiz();openQ()}};
+  const answer=x=>{if(!done(qi)){answers[qi]=x;progressBook.record(quiz[qi].row,correct(qi));saveQuiz();openQ()}};
   if(num)$('calc').onsubmit=e=>{e.preventDefault();answer(e.target.querySelector('input').valueAsNumber)};
   else document.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>answer(+b.dataset.opt));
   if(isDone)$('review').onclick=()=>{$('dialog').close();select(s,j,v||0);if([16,17,18].includes(quiz[qi].id))jump(2);$('lab').scrollIntoView({block:'nearest'})};
